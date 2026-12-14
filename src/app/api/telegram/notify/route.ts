@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabase, type CoinTopupRecord, type TarotReadingRecord } from "@/lib/supabase";
+import { analyzePaymentSlip } from "@/lib/ai-tarot";
 import {
   buildTopupVerifyKeyboard,
   buildVerifyKeyboard,
@@ -42,7 +43,16 @@ export async function POST(request: Request) {
       }
 
       const topup = data as CoinTopupRecord;
-      const messageText = formatTopupMessage(topup);
+      const slipCheck = topup.receipt_url
+        ? await analyzePaymentSlip({
+            receiptUrl: topup.receipt_url,
+            expectedAmountMmk: topup.amount_mmk,
+            expectedRef: topup.transaction_ref,
+          })
+        : null;
+      const messageText = slipCheck
+        ? `${formatTopupMessage(topup)}\n\n🤖 <b>AI Slip Check:</b> ${slipCheck}`
+        : formatTopupMessage(topup);
       const reply_markup = buildTopupVerifyKeyboard(topup.id, topup.coins);
 
       if (topup.receipt_url) {

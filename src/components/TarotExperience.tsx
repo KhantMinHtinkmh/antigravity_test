@@ -102,6 +102,23 @@ export function TarotExperience() {
           "အသုံးပြုသူ";
         setCurrentUser({ id: data.user.id, email: data.user.email ?? "", name });
         setSeekerName((prev) => prev || name);
+
+        // Sync user's coin wallet + grant 2 Welcome Bonus Coins on first signup
+        try {
+          const fallbackId = window.localStorage.getItem(WALLET_STORAGE_KEY);
+          const { data: synced } = await supabase.rpc("sync_user_coin_wallet", {
+            p_user_id: data.user.id,
+            p_fallback_wallet_id: fallbackId,
+          });
+          const row = Array.isArray(synced) ? synced[0] : synced;
+          if (row?.wallet_id) {
+            window.localStorage.setItem(WALLET_STORAGE_KEY, row.wallet_id);
+            setWalletId(row.wallet_id);
+            setCoinBalance(Number(row.balance ?? 0));
+          }
+        } catch {
+          // ignore
+        }
       } else {
         setCurrentUser(null);
       }
@@ -129,6 +146,11 @@ export function TarotExperience() {
   const [switchOpen, setSwitchOpen] = useState(false);
   const [switchInput, setSwitchInput] = useState("");
   const [copiedWallet, setCopiedWallet] = useState(false);
+
+  // Follow-up Q&A (+2 Coins) & Story Card state
+  const [followupInput, setFollowupInput] = useState("");
+  const [followupLoading, setFollowupLoading] = useState(false);
+  const [followupError, setFollowupError] = useState<string | null>(null);
 
   // Reading Form State
   const [category, setCategory] = useState<ReadingCategory>("love");
@@ -1216,6 +1238,160 @@ export function TarotExperience() {
                         </p>
                       </div>
                     )}
+
+                    {/* 1-Tap Follow-Up Question (+2 Coins) */}
+                    <div className="pt-3 border-t border-white/10 space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-semibold text-[#fae59c]">
+                          နောက်ဆက်တွဲ မေးခွန်းမေးရန်
+                        </span>
+                        {!activeReading.followup_answer && (
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#3e2657] text-[#fae59c] border border-[#f2cf66]/30">
+                            2 Coins
+                          </span>
+                        )}
+                      </div>
+
+                      {activeReading.followup_answer ? (
+                        <div className="rounded-xl bg-[#1b1124] border border-[#f2cf66]/25 p-3 space-y-1.5">
+                          <div className="text-[11px] text-[#baa6d1]">
+                            ❓ {activeReading.followup_question}
+                          </div>
+                          <p className="text-xs text-[#ede4f7] leading-loose">
+                            {activeReading.followup_answer}
+                          </p>
+                        </div>
+                      ) : (
+                        <form
+                          onSubmit={async (e) => {
+                            e.preventDefault();
+                            if (!walletId || followupInput.trim().length < 4) return;
+                            setFollowupLoading(true);
+                            setFollowupError(null);
+                            try {
+                              const res = await fetch("/api/readings/followup", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({
+                                  readingId: activeReading.id,
+                                  walletId,
+                                  followupQuestion: followupInput.trim(),
+                                }),
+                              });
+                              const json = (await res.json()) as {
+                                reading?: TarotReadingRecord;
+                                newBalance?: number;
+                                error?: string;
+                              };
+                              if (!res.ok || !json.reading) {
+                                throw new Error(json.error || "မေးခွန်းပေးပို့၍ မရပါ။");
+                              }
+                              if (typeof json.newBalance === "number") {
+                                setCoinBalance(json.newBalance);
+                              }
+                              setActiveReading(json.reading);
+                              setFollowupInput("");
+                            } catch (err) {
+                              setFollowupError(
+                                err instanceof Error ? err.message : "မေးခွန်းပေးပို့၍ မရပါ။"
+                              );
+                            } finally {
+                              setFollowupLoading(false);
+                            }
+                          }}
+                          className="space-y-2"
+                        >
+                          <div className="flex gap-2">
+                            <input
+                              type="text"
+                              value={followupInput}
+                              onChange={(e) => setFollowupInput(e.target.value)}
+                              placeholder="ဤကတ်များနှင့် ပတ်သက်ပြီး ထပ်မေးလိုသည်..."
+                              className="flex-1 rounded-xl bg-[#1b1124] border border-[#b99cd6]/25 px-3 py-2 text-xs text-white placeholder:text-white/35 focus:outline-none focus:border-[#f2cf66]"
+                            />
+                            <button
+                              type="submit"
+                              disabled={followupLoading || followupInput.trim().length < 4}
+                              className="px-3.5 py-2 rounded-xl bg-[#f2cf66] text-[#1b1124] text-xs font-bold disabled:opacity-50 shrink-0"
+                            >
+                              {followupLoading ? "..." : "မေးမည်"}
+                            </button>
+                          </div>
+                          {followupError && (
+                            <p className="text-[11px] text-rose-300">{followupError}</p>
+                          )}
+                        </form>
+                      )}
+                    </div>
+
+                    {/* 1-Tap Shareable Story Card (9:16 PNG, hides private question) */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const canvas = document.createElement("canvas");
+                        canvas.width = 720;
+                        canvas.height = 1280;
+                        const ctx = canvas.getContext("2d");
+                        if (!ctx) return;
+
+                        const grad = ctx.createLinearGradient(0, 0, 0, 1280);
+                        grad.addColorStop(0, "#1c0f2b");
+                        grad.addColorStop(0.5, "#2c1845");
+                        grad.addColorStop(1, "#12091c");
+                        ctx.fillStyle = grad;
+                        ctx.fillRect(0, 0, 720, 1280);
+
+                        ctx.strokeStyle = "rgba(242, 207, 102, 0.45)";
+                        ctx.lineWidth = 3;
+                        ctx.strokeRect(36, 36, 648, 1208);
+
+                        ctx.fillStyle = "#fae59c";
+                        ctx.font = "bold 34px sans-serif";
+                        ctx.textAlign = "center";
+                        ctx.fillText("မေးကြည့် (May Kyi) Tarot", 360, 130);
+
+                        ctx.fillStyle = "#cbb6e3";
+                        ctx.font = "22px sans-serif";
+                        ctx.fillText(CATEGORY_META[activeReading.category].label, 360, 180);
+
+                        activeReading.cards_drawn.slice(0, 3).forEach((c, idx) => {
+                          const y = 300 + idx * 240;
+                          ctx.fillStyle = "rgba(255,255,255,0.06)";
+                          ctx.fillRect(80, y - 55, 560, 185);
+                          ctx.strokeStyle = "rgba(242,207,102,0.35)";
+                          ctx.lineWidth = 1.5;
+                          ctx.strokeRect(80, y - 55, 560, 185);
+
+                          ctx.fillStyle = "#f2cf66";
+                          ctx.font = "bold 20px sans-serif";
+                          ctx.fillText(`${c.position} · ${c.element}`, 360, y - 10);
+
+                          ctx.fillStyle = "#ffffff";
+                          ctx.font = "bold 26px sans-serif";
+                          ctx.fillText(c.name, 360, y + 36);
+
+                          ctx.fillStyle = "#d9c7ed";
+                          ctx.font = "19px sans-serif";
+                          ctx.fillText(c.keywords.join(" · "), 360, y + 82);
+                        });
+
+                        ctx.fillStyle = "#fae59c";
+                        ctx.font = "20px monospace";
+                        ctx.fillText(`Code: ${activeReading.reading_code}`, 360, 1140);
+                        ctx.fillStyle = "#a894c0";
+                        ctx.font = "18px sans-serif";
+                        ctx.fillText("arcana-mm-tarot.vercel.app", 360, 1185);
+
+                        const link = document.createElement("a");
+                        link.download = `maykyi-${activeReading.reading_code}.png`;
+                        link.href = canvas.toDataURL("image/png");
+                        link.click();
+                      }}
+                      className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-[#f2cf66]/35 bg-[#39234f] hover:bg-[#492d64] text-xs font-semibold text-[#fae59c] transition-colors"
+                    >
+                      📸 Story ပုံအဖြစ် သိမ်းဆည်းရန်
+                    </button>
+
                     <button
                       type="button"
                       onClick={() => setActiveTab("menu")}

@@ -82,6 +82,8 @@ export interface TarotReadingRecord {
   cards_drawn: DrawnCardRecord[];
   synthesis: string;
   action_steps: string[];
+  followup_question?: string | null;
+  followup_answer?: string | null;
   admin_note: string | null;
   created_at: string;
   updated_at: string;

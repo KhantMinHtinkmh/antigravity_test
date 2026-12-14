@@ -142,3 +142,122 @@ Instructions:
     clearTimeout(timeout);
   }
 }
+
+export async function analyzePaymentSlip(params: {
+  receiptUrl: string;
+  expectedAmountMmk: number;
+  expectedRef?: string | null;
+}): Promise<string | null> {
+  const apiKey = getGeminiApiKey();
+  if (!apiKey || !params.receiptUrl) return null;
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
+
+  try {
+    const imgRes = await fetch(params.receiptUrl, { signal: controller.signal });
+    if (!imgRes.ok) return null;
+    const contentType = imgRes.headers.get("content-type") || "image/jpeg";
+    const buf = Buffer.from(await imgRes.arrayBuffer());
+    const base64 = buf.toString("base64");
+
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify({
+          contents: [
+            {
+              role: "user",
+              parts: [
+                {
+                  inlineData: {
+                    mimeType: contentType,
+                    data: base64,
+                  },
+                },
+                {
+                  text: `You are verifying a Myanmar mobile wallet payment slip (KBZPay, WavePay, or AYA Pay).
+Expected amount: ${params.expectedAmountMmk} MMK.
+Expected transaction ref: ${params.expectedRef || "not provided"}.
+Read the image and return a single short one-line summary in this exact format:
+"<Amount> Ks · Ref <Last6DigitsOrUnknown> · <Match ✅ or Mismatch ⚠️>"`,
+                },
+              ],
+            },
+          ],
+          generationConfig: { temperature: 0.1 },
+        }),
+      }
+    );
+
+    if (!res.ok) return null;
+    const json = (await res.json()) as {
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    };
+    const text = json.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+    return text ? text.replace(/\n+/g, " ").slice(0, 120) : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+export async function generateFollowupAnswer(params: {
+  seekerName: string;
+  category: ReadingCategory;
+  originalQuestion: string;
+  followupQuestion: string;
+  cards: DrawnCardRecord[];
+}): Promise<string | null> {
+  const apiKey = getGeminiApiKey();
+  if (!apiKey) return null;
+
+  const cardSummary = params.cards
+    .map(
+      (c, idx) =>
+        `${idx + 1}. ${c.position}: ${c.name} (${c.upright ? "အတည့်" : "အပြောင်းပြန်"}, ${c.element})`
+    )
+    .join("\n");
+
+  const prompt = `You are "မေးကြည့် (May Kyi)", a warm, modern Rider-Waite-Smith Tarot reader writing in natural Burmese (Myanmar Unicode).
+Seeker: ${params.seekerName}
+Original Question: "${params.originalQuestion}"
+Cards Already Drawn:
+${cardSummary}
+
+Follow-up Question: "${params.followupQuestion}"
+
+Answer the follow-up question in 3-4 clear, empathetic Burmese sentences grounded strictly in the cards already drawn above.`;
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 14000);
+
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.7 },
+        }),
+      }
+    );
+
+    if (!res.ok) return null;
+    const json = (await res.json()) as {
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    };
+    return json.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
