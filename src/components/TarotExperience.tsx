@@ -27,7 +27,12 @@ import {
   type ReadingCategory,
   type TarotReadingRecord,
 } from "@/lib/supabase";
-import { CATEGORY_META, FULL_TAROT_DECK, generateReadingCode } from "@/lib/tarot-deck";
+import {
+  CATEGORY_META,
+  FULL_TAROT_DECK,
+  generateReadingCode,
+  getBurmeseBirthProfile,
+} from "@/lib/tarot-deck";
 import {
   getExpectedCardCount,
   SPREAD_META,
@@ -80,9 +85,12 @@ export function TarotExperience() {
 
   const [category, setCategory] = useState<ReadingCategory>("love");
   const [seekerName, setSeekerName] = useState("");
+  const [birthDate, setBirthDate] = useState("");
   const [contactInfo, setContactInfo] = useState("");
   const [question, setQuestion] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
+
+  const birthProfile = useMemo(() => getBurmeseBirthProfile(birthDate), [birthDate]);
 
   const [payment, setPayment] = useState<PaymentFormState>({
     paymentMethod: "KBZPay",
@@ -279,6 +287,8 @@ export function TarotExperience() {
       const payload = {
         reading_code: readingCode,
         seeker_name: seekerName.trim(),
+        birth_date: birthDate || null,
+        zodiac_sign: birthProfile || null,
         contact_info: contactInfo.trim() || null,
         category,
         question: question.trim(),
@@ -774,6 +784,25 @@ export function TarotExperience() {
                     </div>
 
                     <div>
+                      <label htmlFor="birth-date" className="block text-xs font-medium text-[#cbb6e3] mb-1.5">
+                        မွေးနေ့ (ထည့်လိုက ထည့်နိုင်သည် · နေ့နံနှင့် ရာသီခွင် အလိုအလျောက်တွက်ပေးမည်)
+                      </label>
+                      <input
+                        id="birth-date"
+                        type="date"
+                        value={birthDate}
+                        onChange={(e) => setBirthDate(e.target.value)}
+                        className="w-full rounded-xl bg-[#261734] border border-[#b99cd6]/20 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#f2cf66] [color-scheme:dark]"
+                      />
+                      {birthProfile && (
+                        <div className="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#3e2657] border border-[#f2cf66]/30 text-[11px] font-medium text-[#fae59c]">
+                          <Sparkles className="w-3 h-3" />
+                          <span>{birthProfile}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div>
                       <label htmlFor="contact-info" className="block text-xs font-medium text-[#cbb6e3] mb-1.5">
                         ဖုန်း / Viber / Telegram (ထည့်လိုက ထည့်နိုင်သည်)
                       </label>
@@ -1139,6 +1168,11 @@ export function TarotExperience() {
                       <h3 className="text-base font-semibold text-white">
                         {activeReading.seeker_name} အတွက် ဟောစာတမ်း
                       </h3>
+                      {activeReading.zodiac_sign && (
+                        <div className="text-[11px] text-[#fae59c] mt-0.5">
+                          ✨ {activeReading.zodiac_sign}
+                        </div>
+                      )}
                       <p className="text-xs text-[#cbb6e3] mt-1 leading-relaxed">
                         &ldquo;{activeReading.question}&rdquo;
                       </p>

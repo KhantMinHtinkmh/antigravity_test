@@ -1,9 +1,6 @@
 import type { DrawnCardRecord, ReadingCategory } from "./supabase";
-import {
-  CATEGORY_META,
-  FULL_TAROT_DECK,
-  type TarotCard,
-} from "./tarot-deck";
+import * as tarotDeck from "./tarot-deck";
+import { CATEGORY_META, type TarotCard } from "./tarot-deck";
 
 export type SpreadType = "one_card" | "three_card";
 
@@ -45,12 +42,17 @@ export function getExpectedCardCount(amountMmk: number): 1 | 3 {
   return amountMmk <= 5000 ? 1 : 3;
 }
 
-// Traditional Rider-Waite-Smith challenging / warning cards
-const CHALLENGING_MAJOR_IDS = new Set([12, 13, 15, 16, 18]); // Hanged Man, Death, Devil, Tower, Moon
-const FAVORABLE_MAJOR_IDS = new Set([1, 3, 6, 7, 10, 17, 19, 21]); // Magician, Empress, Lovers, Chariot, Wheel, Star, Sun, World
+type FlexibleCard = TarotCard & {
+  arcana?: string;
+  suit?: string | null;
+  rankNumber?: number | null;
+};
 
-function isChallengingCard(card: TarotCard): boolean {
-  if (card.arcana === "major") {
+const CHALLENGING_MAJOR_IDS = new Set([12, 13, 15, 16, 18]);
+const FAVORABLE_MAJOR_IDS = new Set([1, 3, 6, 7, 10, 17, 19, 21]);
+
+function isChallengingCard(card: FlexibleCard): boolean {
+  if (!card.arcana || card.arcana === "major") {
     return CHALLENGING_MAJOR_IDS.has(card.id);
   }
   const r = card.rankNumber ?? 0;
@@ -61,12 +63,12 @@ function isChallengingCard(card: TarotCard): boolean {
   return false;
 }
 
-function isFavorableCard(card: TarotCard): boolean {
-  if (card.arcana === "major") {
+function isFavorableCard(card: FlexibleCard): boolean {
+  if (!card.arcana || card.arcana === "major") {
     return FAVORABLE_MAJOR_IDS.has(card.id);
   }
   const r = card.rankNumber ?? 0;
-  if (r === 1) return true; // Aces
+  if (r === 1) return true;
   if (card.suit === "cups") return [2, 3, 6, 9, 10].includes(r);
   if (card.suit === "pentacles") return [3, 6, 9, 10].includes(r);
   if (card.suit === "wands") return [3, 4, 6].includes(r);
@@ -74,16 +76,10 @@ function isFavorableCard(card: TarotCard): boolean {
   return false;
 }
 
-function scoreCardPolarity(card: TarotCard, upright: boolean): -1 | 0 | 1 {
-  if (isChallengingCard(card)) {
-    return upright ? -1 : -1;
-  }
-  if (!upright) {
-    return -1;
-  }
-  if (isFavorableCard(card)) {
-    return 1;
-  }
+function scoreCardPolarity(card: FlexibleCard, upright: boolean): -1 | 0 | 1 {
+  if (isChallengingCard(card)) return -1;
+  if (!upright) return -1;
+  if (isFavorableCard(card)) return 1;
   return 0;
 }
 
@@ -101,14 +97,18 @@ export function buildSpreadReading(params: {
   const meta = CATEGORY_META[category];
   const cardCount = selectedDeckIndices.length === 1 ? 1 : 3;
 
-  // Unbiased Fisher-Yates shuffle across all 78 cards
-  const pool = [...FULL_TAROT_DECK];
+  const deckModule = tarotDeck as unknown as {
+    FULL_TAROT_DECK?: FlexibleCard[];
+    MAJOR_ARCANA: FlexibleCard[];
+  };
+  const pool: FlexibleCard[] = [...(deckModule.FULL_TAROT_DECK ?? deckModule.MAJOR_ARCANA)];
+
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
 
-  const pickedRaw: TarotCard[] = [];
+  const pickedRaw: FlexibleCard[] = [];
   const usedIds = new Set<number>();
   selectedDeckIndices.slice(0, cardCount).forEach((deckSlot, idx) => {
     let cursor = (deckSlot * 5 + idx * 7) % pool.length;
@@ -129,15 +129,13 @@ export function buildSpreadReading(params: {
       element: card.element,
       archetype: card.archetype,
       motif: card.motif,
-      arcana: card.arcana,
-      suit: card.suit,
       upright,
       position: cardCount === 1 ? "အဓိက သတင်းစကား" : meta.positions[idx],
       keywords: upright ? card.keywords.upright : card.keywords.reversed,
       meaning: upright
         ? card.interpretations[category].upright
         : card.interpretations[category].reversed,
-    };
+    } as DrawnCardRecord;
   });
 
   const scores = pickedRaw.map((raw, idx) => scoreCardPolarity(raw, chosenCards[idx].upright));
@@ -176,7 +174,7 @@ export function buildSpreadReading(params: {
         : "ကတ် ၃ ကတ်တွင် အားသာချက်နှင့် သတိပြုရမည့်အချက် နှစ်ဖက်လုံး ရောထွေးနေသောကြောင့် အချိန်ယူစောင့်ကြည့်ပြီးမှ ခြေလှမ်းချရန် အကြံပြုပါတယ်။";
 
   const synthesis =
-    `${firstName} ၏ ${meta.label} မေးခွန်းအတွက် ၇၈ ကတ်ထဲမှ ကျလာသော ကတ် ၃ ကတ်ကို သုံးသပ်ရာတွင် — ${overallLine} ` +
+    `${firstName} ၏ ${meta.label} မေးခွန်းအတွက် ကျလာသော ကတ် ၃ ကတ်ကို သုံးသပ်ရာတွင် — ${overallLine} ` +
     `${c1.position} ဖြစ်သော ${c1.name}${c1.upright ? "" : " (အပြောင်းပြန်)"} မှ "${c1.keywords[0]}" ဖြင့် စတင်ပြီး ` +
     `${c2.position} ဖြစ်သော ${c2.name}${c2.upright ? "" : " (အပြောင်းပြန်)"} က "${c2.keywords[0]}" ကို ဖြတ်သန်းကာ ` +
     `${c3.position} ဖြစ်သော ${c3.name}${c3.upright ? "" : " (အပြောင်းပြန်)"} ၏ "${c3.keywords[0]}" နှင့် "${c3.keywords[1]}" ဆီသို့ ဦးတည်နေပါတယ်။`;

@@ -67,6 +67,8 @@ export async function POST(request: Request) {
     // 2. Enhance with Gemini AI personalized Burmese synthesis for the seeker's exact question
     const aiResult = await generateAiBurmeseReading({
       seekerName: existing.seeker_name,
+      birthDate: existing.birth_date,
+      zodiacSign: existing.zodiac_sign,
       category: existing.category,
       question: existing.question,
       cards: generated.cards,

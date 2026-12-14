@@ -35,6 +35,8 @@ export interface TarotReadingRecord {
   id: string;
   reading_code: string;
   seeker_name: string;
+  birth_date: string | null;
+  zodiac_sign: string | null;
   contact_info: string | null;
   category: ReadingCategory;
   question: string;

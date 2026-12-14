@@ -650,6 +650,41 @@ export function generateReadingCode(): string {
   return `ARC-${suffix}`;
 }
 
+export function getBurmeseBirthProfile(birthDate: string): string | null {
+  if (!birthDate) return null;
+  const parts = birthDate.split("-").map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+  const [year, month, day] = parts;
+  const dateObj = new Date(Date.UTC(year, month - 1, day));
+  if (Number.isNaN(dateObj.getTime())) return null;
+
+  const weekdays = [
+    "တနင်္ဂနွေ",
+    "တနင်္လာ",
+    "အင်္ဂါ",
+    "ဗုဒ္ဓဟူး",
+    "ကြာသပတေး",
+    "သောကြာ",
+    "စနေ",
+  ];
+  const weekday = weekdays[dateObj.getUTCDay()];
+
+  let zodiac = "မကာရရာသီ (Capricorn)";
+  if ((month === 1 && day >= 20) || (month === 2 && day <= 18)) zodiac = "ကုမ်ရာသီ (Aquarius)";
+  else if ((month === 2 && day >= 19) || (month === 3 && day <= 20)) zodiac = "မိန်ရာသီ (Pisces)";
+  else if ((month === 3 && day >= 21) || (month === 4 && day <= 19)) zodiac = "မိဿရာသီ (Aries)";
+  else if ((month === 4 && day >= 20) || (month === 5 && day <= 20)) zodiac = "ပြိဿရာသီ (Taurus)";
+  else if ((month === 5 && day >= 21) || (month === 6 && day <= 20)) zodiac = "မေထုန်ရာသီ (Gemini)";
+  else if ((month === 6 && day >= 21) || (month === 7 && day <= 22)) zodiac = "ကရကဋ်ရာသီ (Cancer)";
+  else if ((month === 7 && day >= 23) || (month === 8 && day <= 22)) zodiac = "သိဟ်ရာသီ (Leo)";
+  else if ((month === 8 && day >= 23) || (month === 9 && day <= 22)) zodiac = "ကန်ရာသီ (Virgo)";
+  else if ((month === 9 && day >= 23) || (month === 10 && day <= 22)) zodiac = "တူရာသီ (Libra)";
+  else if ((month === 10 && day >= 23) || (month === 11 && day <= 21)) zodiac = "ဗြိစ္ဆာရာသီ (Scorpio)";
+  else if ((month === 11 && day >= 22) || (month === 12 && day <= 21)) zodiac = "ဓနုရာသီ (Sagittarius)";
+
+  return `${weekday}နေ့ဖွား · ${zodiac}`;
+}
+
 export function buildTarotReading(params: {
   seekerName: string;
   category: ReadingCategory;

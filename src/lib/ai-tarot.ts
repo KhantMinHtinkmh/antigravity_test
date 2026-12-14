@@ -24,6 +24,8 @@ export function isAiTarotConfigured(): boolean {
 
 export async function generateAiBurmeseReading(params: {
   seekerName: string;
+  birthDate?: string | null;
+  zodiacSign?: string | null;
   category: ReadingCategory;
   question: string;
   cards: DrawnCardRecord[];
@@ -33,7 +35,7 @@ export async function generateAiBurmeseReading(params: {
     return null;
   }
 
-  const { seekerName, category, question, cards } = params;
+  const { seekerName, birthDate, zodiacSign, category, question, cards } = params;
   const meta = CATEGORY_META[category];
 
   const cardSummary = cards
@@ -47,6 +49,8 @@ export async function generateAiBurmeseReading(params: {
   const prompt = `You are "မေးကြည့် (May Kyi)", an empathetic, modern, authentic Rider-Waite-Smith Tarot reader writing in natural, warm, polished Burmese (Myanmar Unicode).
 
 Seeker Name: ${seekerName}
+${birthDate ? `Seeker Birth Date: ${birthDate}` : ""}
+${zodiacSign ? `Seeker Birth Day & Zodiac: ${zodiacSign}` : ""}
 Reading Category: ${meta.label} (${category})
 Seeker's Exact Question: "${question}"
 Spread Size: ${cards.length} card(s)
@@ -56,7 +60,7 @@ ${cardSummary}
 
 Instructions:
 1. Write 100% in natural, modern, easy-to-read Burmese (Myanmar Unicode). Avoid stiff translationese and avoid fatalistic fear. Be warm, honest, grounded, and empowering.
-2. Directly address the seeker's exact question ("${question}") and weave in their name (${seekerName}).
+2. Directly address the seeker's exact question ("${question}"), weave in their name (${seekerName}), and if their Myanmar birth weekday/zodiac (${zodiacSign || "none"}) is provided, gently reflect how their personal energy interacts with the drawn cards.
 3. For "cardMeanings", return an array of EXACTLY ${cards.length} Burmese interpretations (2-3 rich sentences each), one for each card in the exact order above, explaining how that specific card's RWS symbolism and upright/reversed energy answers that spread position for their question.
 4. For "synthesis", write a cohesive 3-5 sentence Burmese summary that weaves the cards together using authentic Tarot reading principles: Major vs. Minor Arcana weight (fated turning point vs. personal choices), Elemental Dignities (how Fire/Water/Air/Earth support or challenge each other), and the overall emotional/practical trajectory for their question.
 5. For "actionSteps", return an array of EXACTLY 3 concrete, practical Burmese next steps (1-2 clear sentences each) tailored specifically to their question and these exact cards.`;
