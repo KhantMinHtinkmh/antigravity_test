@@ -4,7 +4,7 @@ export interface TarotCard {
   id: number;
   numeral: string;
   name: string;
-  element: "Fire" | "Water" | "Air" | "Earth" | "Aether";
+  element: "မီးဓာတ်" | "ရေဓာတ်" | "လေဓာတ်" | "မြေဓာတ်";
   archetype: string;
   motif:
     | "sun"
@@ -43,35 +43,35 @@ export const CATEGORY_META: Record<
   }
 > = {
   love: {
-    label: "Love & Relationships",
-    subtitle: "Clarity on romance, soulmate alignment, healing, and unspoken feelings.",
-    positions: ["Heart's Foundation", "Current Energy", "Path Ahead"],
+    label: "အချစ်ရေးနှင့် ဆက်ဆံရေး",
+    subtitle: "အချစ်ရေး အနာဂတ်၊ တစ်ဖက်သူ၏ စိတ်ရင်း၊ ပြန်လည်သင့်မြတ်ရေးနှင့် ဖူးစာလမ်းကြောင်း။",
+    positions: ["နှလုံးသား၏ အခြေခံ", "လက်ရှိ စွမ်းအင်", "ရှေ့ဆက်ရမည့် လမ်းကြောင်း"],
     sampleQuestions: [
-      "What are their true feelings toward me right now, and where is this connection heading?",
-      "Am I ready for a new relationship, and what energy will attract the right partner?",
-      "How can we heal recent misunderstandings and deepen our trust?",
+      "သူ့ဘက်က ကျွန်တော်/ကျွန်မအပေါ် တကယ်ခံစားချက်က ဘယ်လိုရှိပြီး ရှေ့ဆက် ဘယ်လိုဖြစ်လာမလဲ?",
+      "အချစ်သစ်တစ်ခု စတင်ဖို့ အဆင်သင့်ဖြစ်ပြီလား၊ ဘယ်လိုလူမျိုးနဲ့ တွေ့ဆုံရမလဲ?",
+      "လက်ရှိ နားလည်မှုလွဲနေတာတွေ ပြေလည်ပြီး ယုံကြည်မှု ပိုခိုင်မာအောင် ဘယ်လိုလုပ်ရမလဲ?",
     ],
     accent: "from-rose-400/20 via-amber-300/10 to-transparent",
   },
   education: {
-    label: "Education & Growth",
-    subtitle: "Guidance for exams, scholarships, study focus, and academic milestones.",
-    positions: ["Current Mastery", "Hidden Obstacle", "Breakthrough"],
+    label: "ပညာရေးနှင့် တိုးတက်မှု",
+    subtitle: "စာမေးပွဲ၊ ပညာသင်ဆု၊ ဘာသာရပ်ရွေးချယ်မှုနှင့် စာလေ့လာမှု အာရုံစူးစိုက်နိုင်ရေး။",
+    positions: ["လက်ရှိ စွမ်းဆောင်ရည်", "ကွယ်ဝှက်နေသော အတားအဆီး", "ထိုးဖောက်အောင်မြင်မှု"],
     sampleQuestions: [
-      "Will I succeed in my upcoming exam or scholarship application, and what should I focus on?",
-      "Which study path or major will bring me the strongest long-term fulfillment?",
-      "What is blocking my concentration right now, and how do I overcome it?",
+      "လာမည့် စာမေးပွဲ သို့မဟုတ် ပညာသင်ဆု လျှောက်ထားမှုမှာ အောင်မြင်နိုင်မလား၊ ဘာကို အဓိက ပြင်ဆင်ရမလဲ?",
+      "ရေရှည်အတွက် ဘယ်ပညာရပ် သို့မဟုတ် ဘယ်လမ်းကြောင်းကို ရွေးချယ်သင့်သလဲ?",
+      "လက်ရှိ စာလုပ်ရာမှာ အာရုံမစိုက်နိုင်အောင် ဘာက ပိတ်ဆို့နေပြီး ဘယ်လိုကျော်ဖြတ်ရမလဲ?",
     ],
     accent: "from-sky-400/20 via-indigo-300/10 to-transparent",
   },
   business: {
-    label: "Business & Wealth",
-    subtitle: "Strategic insight for ventures, career pivots, partnerships, and prosperity.",
-    positions: ["Market Position", "Immediate Leverage", "Outcome & Growth"],
+    label: "စီးပွားရေးနှင့် ငွေကြေး",
+    subtitle: "လုပ်ငန်းသစ် စတင်ခြင်း၊ အလုပ်အကိုင် အပြောင်းအလဲ၊ မိတ်ဖက်ဆက်ဆံရေးနှင့် ဝင်ငွေတိုးတက်ရေး။",
+    positions: ["လက်ရှိ အနေအထား", "ချက်ချင်း အသုံးချနိုင်မည့် အားသာချက်", "ရလဒ်နှင့် တိုးတက်မှု"],
     sampleQuestions: [
-      "Is this the right season to launch my new business idea or expand my current work?",
-      "What hidden opportunity or risk should I watch for in my upcoming partnership?",
-      "How can I unlock stronger financial momentum over the next three months?",
+      "အခုအချိန်က စီးပွားရေးလုပ်ငန်းသစ် စတင်ဖို့ သို့မဟုတ် လုပ်ငန်းချဲ့ထွင်ဖို့ သင့်တော်တဲ့အချိန်လား?",
+      "လက်ရှိ လုပ်ငန်းပူးပေါင်းမှုမှာ သတိထားသင့်တဲ့ အခွင့်အလမ်းနဲ့ အန္တရာယ်တွေက ဘာတွေလဲ?",
+      "လာမည့် ၃ လအတွင်း ငွေကြေးနှင့် ဝင်ငွေအရှိန်အဟုန် ပိုကောင်းလာအောင် ဘာကို အဓိကလုပ်ရမလဲ?",
     ],
     accent: "from-emerald-400/20 via-amber-300/10 to-transparent",
   },
@@ -81,704 +81,704 @@ export const MAJOR_ARCANA: TarotCard[] = [
   {
     id: 0,
     numeral: "0",
-    name: "The Fool",
-    element: "Air",
-    archetype: "Sacred Beginning",
+    name: "စွန့်စားခရီးသည် (The Fool)",
+    element: "လေဓာတ်",
+    archetype: "အစသစ်နှင့် ယုံကြည်မှု",
     motif: "compass",
     keywords: {
-      upright: ["Fresh start", "Leap of faith", "Open potential"],
-      reversed: ["Hesitation", "Unplanned risk", "Fear of the unknown"],
+      upright: ["အစသစ်", "ရဲရင့်သောခြေလှမ်း", "အခွင့်အလမ်းသစ်"],
+      reversed: ["တွေဝေမှု", "အစီအစဉ်မကျမှု", "စိုးရိမ်စိတ်"],
     },
     interpretations: {
       love: {
         upright:
-          "A spontaneous, light-hearted chapter is opening. Release past expectations and let curiosity guide your heart toward genuine connection.",
+          "ပေါ့ပါးလန်းဆန်းပြီး စိတ်လှုပ်ရှားဖွယ် အချစ်ရေးအခန်းကဏ္ဍသစ်တစ်ခု ပွင့်လာပါပြီ။ အတိတ်က စိုးရိမ်မှုတွေကို လွှတ်ချပြီး စိတ်နှလုံးပွင့်လင်းစွာ ချဉ်းကပ်ပါ။",
         reversed:
-          "Guardedness or rushing without emotional grounding may cloud judgment. Slow down and check whether intentions match actions.",
+          "အရင်ဒဏ်ရာတွေကြောင့် စိတ်တံခါးပိတ်ထားမိခြင်း သို့မဟုတ် အလျင်စလို ဆုံးဖြတ်မိခြင်းမျိုး ရှိနေနိုင်ပါတယ်။ အချိန်ယူပြီး တစ်ဖက်သူ၏ လုပ်ရပ်ကို အေးဆေးစွာ စောင့်ကြည့်ပါ။",
       },
       education: {
         upright:
-          "An exciting new subject, course, or overseas opportunity calls for bold curiosity. Beginner's mind is your greatest asset now.",
+          "ဘာသာရပ်အသစ်၊ သင်တန်းအသစ် သို့မဟုတ် နိုင်ငံခြားပညာသင် အခွင့်အလမ်းကောင်းများ စောင့်ကြိုနေပါတယ်။ စူးစမ်းလိုစိတ်က သင့်အတွက် အကြီးမားဆုံး အားသာချက်ဖြစ်ပါမယ်။",
         reversed:
-          "Scattered preparation could cost you easy wins. Build a simple daily study rhythm before taking on extra commitments.",
+          "ပြင်ဆင်မှု ပျံ့လွင့်နေတာကြောင့် ရသင့်တဲ့ အမှတ်ကောင်းတွေ လွတ်သွားနိုင်ပါတယ်။ နေ့စဉ် စာလေ့လာမည့် အချိန်ဇယားတစ်ခုကို အရင်သတ်မှတ်ပါ။",
       },
       business: {
         upright:
-          "Green light for an original concept or fresh venture. First-mover energy favors you when you test quickly and stay nimble.",
+          "စိတ်ကူးသစ်၊ လုပ်ငန်းသစ် စတင်ရန် မီးစိမ်းပြနေပါပြီ။ မြန်မြန်စမ်းသပ်ပြီး ဈေးကွက်တုံ့ပြန်မှုအတိုင်း ပြင်ဆင်သွားနိုင်ရင် ရှေ့ဆောင်အားသာချက် ရရှိပါမယ်။",
         reversed:
-          "Validate numbers and contracts before leaping. Enthusiasm is strong, but a missing detail needs your attention first.",
+          "စိတ်အားထက်သန်မှု ကောင်းသော်လည်း ငွေစာရင်းနှင့် စာချုပ်အသေးစိတ်ကို သေချာစစ်ဆေးပြီးမှ ရင်းနှီးမြှုပ်နှံပါ။",
       },
     },
   },
   {
     id: 1,
     numeral: "I",
-    name: "The Magician",
-    element: "Air",
-    archetype: "Focused Creation",
+    name: "မှော်ဆရာ (The Magician)",
+    element: "လေဓာတ်",
+    archetype: "ဖန်တီးနိုင်စွမ်းနှင့် စွမ်းအား",
     motif: "flame",
     keywords: {
-      upright: ["Resourcefulness", "Manifestation", "Personal power"],
-      reversed: ["Scattered energy", "Self-doubt", "Unused talent"],
+      upright: ["စွမ်းရည်ပြည့်ဝမှု", "လက်တွေ့ဖန်တီးမှု", "ကိုယ်ပိုင်အစွမ်း"],
+      reversed: ["အာရုံပျံ့လွင့်မှု", "ကိုယ့်ကိုယ်ကိုယ် မယုံမှု", "အစွမ်းအစ မသုံးမိခြင်း"],
     },
     interpretations: {
       love: {
         upright:
-          "Magnetic chemistry and clear communication are in your hands. Express what you genuinely desire with warmth and confidence.",
+          "ဆွဲဆောင်မှုအားကောင်းပြီး ပွင့်လင်းသော ဆက်သွယ်မှုများ ဖြစ်ပေါ်နေပါတယ်။ သင့်စိတ်ထဲရှိတဲ့ ခံစားချက်အမှန်ကို ယုံကြည်မှုရှိရှိ ပြောပြလိုက်ပါ။",
         reversed:
-          "Mixed signals or holding back your true voice creates unnecessary distance. Alignment begins with honest conversation.",
+          "မပြတ်သားတဲ့ အရိပ်အမြွက်တွေ သို့မဟုတ် ခံစားချက်ကို မျိုသိပ်ထားခြင်းက နားလည်မှုလွဲစေနိုင်ပါတယ်။ ရိုးသားပွင့်လင်းစွာ စကားပြောခြင်းက အဖြေပါပဲ။",
       },
       education: {
         upright:
-          "You already possess every tool needed to excel. Channel your focus into structured practice and you will turn theory into top results.",
+          "အောင်မြင်ဖို့ လိုအပ်တဲ့ အရည်အချင်းအားလုံး သင့်လက်ထဲမှာ ရှိပြီးသားပါ။ စနစ်တကျ လေ့ကျင့်လိုက်ရုံနဲ့ ထိပ်တန်းရလဒ် ထွက်လာပါလိမ့်မယ်။",
         reversed:
-          "Multitasking is diluting your sharpness. Pick one priority exam or project and give it uninterrupted attention.",
+          "တစ်ပြိုင်နက် အလုပ်များစွာ လုပ်နေခြင်းက အာရုံစူးစိုက်မှုကို လျော့ကျစေပါတယ်။ အရေးအကြီးဆုံး စာမေးပွဲ သို့မဟုတ် ပရောဂျက်တစ်ခုကိုသာ ဦးစားပေးပါ။",
       },
       business: {
         upright:
-          "Peak execution energy—your skills, network, and pitch are aligned to convert ideas into tangible revenue.",
+          "အကောင်အထည်ဖော်နိုင်စွမ်း အမြင့်ဆုံးအချိန်ဖြစ်ပါတယ်။ သင့်ကျွမ်းကျင်မှုနှင့် အဆက်အသွယ်များက တကယ့်ဝင်ငွေအဖြစ် ပြောင်းလဲပေးနိုင်ပါမယ်။",
         reversed:
-          "Beware of overpromising or spreading capital too thin. Refine your core offer until it speaks for itself.",
+          "ငွေကြေးနှင့် အချိန်ကို အလုပ်များစွာကြား ဖြန့်မသုံးဘဲ အဓိကအကျိုးအမြတ်ရှိတဲ့ ဝန်ဆောင်မှုတစ်ခုကိုသာ အကောင်းဆုံးဖြစ်အောင် ဦးစားပေးပါ။",
       },
     },
   },
   {
     id: 2,
     numeral: "II",
-    name: "The High Priestess",
-    element: "Water",
-    archetype: "Quiet Intuition",
+    name: "ဉာဏ်ပညာရှင် (The High Priestess)",
+    element: "ရေဓာတ်",
+    archetype: "အတွင်းစိတ် အလိုလိုသိမြင်မှု",
     motif: "moon",
     keywords: {
-      upright: ["Inner knowing", "Unspoken truth", "Patience"],
-      reversed: ["Ignored instincts", "Surface noise", "Hidden facts"],
+      upright: ["အလိုလိုသိစိတ်", "မပြောဖြစ်သေးသော အမှန်တရား", "သည်းခံစောင့်ဆိုင်းမှု"],
+      reversed: ["အတွင်းစိတ်ကို လျစ်လျူရှုမှု", "အပေါ်ယံဆူညံမှု", "ဖုံးကွယ်နေသော အချက်"],
     },
     interpretations: {
       love: {
         upright:
-          "Deep emotional undercurrents are at work. Trust your quiet intuition—subtle gestures reveal more than loud promises right now.",
+          "နက်ရှိုင်းတဲ့ ခံစားချက်တွေ ရှိနေပါတယ်။ အပြင်စကားတွေထက် သင့်အတွင်းစိတ်က ခံစားမိနေတဲ့ အမှန်တရားနဲ့ သေးငယ်တဲ့ ဂရုစိုက်မှုတွေကို ယုံကြည်ပါ။",
         reversed:
-          "Avoid overanalyzing every message or seeking constant external reassurance. Stillness will show you what you already sense.",
+          "စာတစ်စောင်ချင်းစီကို အလွန်အကျွံ တွေးပူမနေပါနဲ့။ စိတ်ကို ငြိမ်သက်အောင်ထားလိုက်ရင် အဖြေမှန်ကို ရှင်းရှင်းလင်းလင်း မြင်လာပါမယ်။",
       },
       education: {
         upright:
-          "Deep comprehension and pattern recognition are heightened. Quiet solo study and reflective note-taking will outperform cramming.",
+          "နက်နက်နဲနဲ နားလည်နိုင်စွမ်း မြင့်တက်နေပါတယ်။ တိတ်ဆိတ်စွာ တစ်ဦးတည်း လေ့လာခြင်းနှင့် မှတ်စုပြန်သုံးသပ်ခြင်းက အထိရောက်ဆုံး ဖြစ်ပါမယ်။",
         reversed:
-          "External pressure or comparing yourself to peers is drowning out your best learning style. Reclaim a calm study space.",
+          "သူများနဲ့ နှိုင်းယှဉ်ပြီး ဖိအားပေးမိနေခြင်းက သင့်သင်ယူမှုကို နှောင့်နှေးစေပါတယ်။ ကိုယ်နဲ့အကိုက်ညီဆုံး တိတ်ဆိတ်တဲ့ စာဖတ်ပုံစံကို ပြန်ယူပါ။",
       },
       business: {
         upright:
-          "Read between the lines before finalizing a deal. Crucial market insight is emerging—observe quietly before making your next move.",
+          "အရေးကြီးတဲ့ သဘောတူညီချက် မချမှတ်ခင် အခြေအနေကို တိတ်တဆိတ် လေ့လာပါ။ ဈေးကွက်အတွင်းက အရေးပါတဲ့ အချက်အလက်တစ်ခု ပေါ်လာတော့မှာပါ။",
         reversed:
-          "Do not dismiss a gut warning about a partner or expense. Request full transparency and review the fine print.",
+          "မိတ်ဖက် သို့မဟုတ် အသုံးစရိတ်တစ်ခုအပေါ် စိတ်ထဲသံသယရှိနေရင် လျစ်လျူမရှုပါနဲ့။ စာရင်းဇယားအပြည့်အစုံကို တောင်းဆိုစစ်ဆေးပါ။",
       },
     },
   },
   {
     id: 3,
     numeral: "III",
-    name: "The Empress",
-    element: "Earth",
-    archetype: "Abundant Nurturing",
+    name: "ဧကရီ (The Empress)",
+    element: "မြေဓာတ်",
+    archetype: "ကြွယ်ဝပြည့်စုံမှုနှင့် နွေးထွေးမှု",
     motif: "lotus",
     keywords: {
-      upright: ["Abundance", "Warmth", "Creative bloom"],
-      reversed: ["Burnout", "Over-giving", "Creative pause"],
+      upright: ["ကြွယ်ဝမှု", "နွေးထွေးကြင်နာမှု", "ဖန်တီးမှုအောင်မြင်ခြင်း"],
+      reversed: ["ပင်ပန်းနွမ်းနယ်မှု", "အလွန်အကျွံ ပေးဆပ်မိခြင်း", "အနားယူရန်လိုအပ်မှု"],
     },
     interpretations: {
       love: {
         upright:
-          "Lush affection, emotional safety, and deepening devotion flourish. When you honor your own worth, love responds in kind.",
+          "နွေးထွေးလုံခြုံပြီး ချစ်ခင်မြတ်နိုးမှု ပြည့်ဝတဲ့ ကာလဖြစ်ပါတယ်။ ကိုယ့်ကိုယ်ကိုယ် တန်ဖိုးထားလေလေ အချစ်ရေးက ပိုမိုလှပလာလေလေ ဖြစ်ပါမယ်။",
         reversed:
-          "Pouring all your energy into someone else leaves your own cup dry. Restore self-care to revive natural magnetism.",
+          "တစ်ဖက်သူအတွက်ချည်း အကုန်ပေးဆပ်နေရလို့ ကိုယ်တိုင် ပင်ပန်းနေနိုင်ပါတယ်။ ကိုယ့်စိတ်နဲ့ ခန္ဓာကိုယ်ကို အရင်ဂရုစိုက်ပေးပါ။",
       },
       education: {
         upright:
-          "Ideas mature effortlessly when nurtured steadily. Creative projects, essays, and presentations carry an unusually polished touch.",
+          "စိတ်ကူးကောင်းတွေ ရင့်ကျက်လာတဲ့ အချိန်ပါ။ စာစီစာကုံး၊ ပရောဂျက်နဲ့ တင်ဆက်မှုတွေမှာ သူများထက် ထူးခြားလှပစွာ လုပ်နိုင်ပါမယ်။",
         reversed:
-          "Mental fatigue is slowing your output. Rest and physical nourishment will unlock better recall than another late night.",
+          "ဦးနှောက်ပင်ပန်းနေတာကြောင့် စာမှတ်မိနှုန်း ကျနေနိုင်ပါတယ်။ ညဉ့်နက်တဲ့အထိ ဖိမလုပ်ဘဲ အိပ်ရေးဝအောင် အနားယူခြင်းက ပိုထိရောက်ပါမယ်။",
       },
       business: {
         upright:
-          "Strong harvest energy—brand appeal, customer loyalty, and organic revenue growth are poised to blossom.",
+          "ရိတ်သိမ်းချိန် ရောက်လာပါပြီ။ Brand ဂုဏ်သတင်း၊ ဖောက်သည်ယုံကြည်မှုနဲ့ ဝင်ငွေတိုးတက်မှုတွေ သိသိသာသာ ပွင့်လန်းလာပါမယ်။",
         reversed:
-          "A project needs pruning rather than more spending. Focus on nurturing your most profitable customers first.",
+          "အသုံးစရိတ်ထပ်မထည့်ဘဲ အမြတ်အစွန်းအကောင်းဆုံး ဖောက်သည်တွေကိုသာ ဦးစားပေး ဝန်ဆောင်မှုပေးပါ။",
       },
     },
   },
   {
     id: 4,
     numeral: "IV",
-    name: "The Emperor",
-    element: "Fire",
-    archetype: "Sovereign Structure",
+    name: "ဧကရာဇ် (The Emperor)",
+    element: "မီးဓာတ်",
+    archetype: "ခိုင်မာသော စနစ်နှင့် ဦးဆောင်မှု",
     motif: "crown",
     keywords: {
-      upright: ["Stability", "Leadership", "Clear boundaries"],
-      reversed: ["Rigidity", "Control struggle", "Lack of structure"],
+      upright: ["တည်ငြိမ်မှု", "ဦးဆောင်နိုင်စွမ်း", "ပြတ်သားသော စည်းကမ်း"],
+      reversed: ["ခေါင်းမာမှု", "ထိန်းချုပ်လိုစိတ်", "စနစ်မကျမှု"],
     },
     interpretations: {
       love: {
         upright:
-          "Loyal, protective, and steady commitment is highlighted. Clear expectations create the safety where lasting romance thrives.",
+          "သစ္စာရှိပြီး ကာကွယ်စောင့်ရှောက်ပေးတတ်တဲ့ တည်ငြိမ်သော ဆက်ဆံရေးကို ညွှန်ပြနေပါတယ်။ ရှင်းလင်းတဲ့ ကတိကဝတ်တွေက အချစ်ရေးကို ပိုခိုင်မာစေပါမယ်။",
         reversed:
-          "Stubbornness or unspoken power dynamics may be creating friction. Soften the stance without abandoning your core standards.",
+          "တစ်ဖက်နဲ့တစ်ဖက် အလျှော့မပေးချင်တဲ့ စိတ်ကြောင့် တင်းမာမှု ရှိနေနိုင်ပါတယ်။ ကိုယ့်စည်းမျဉ်းကို မဖျက်ဘဲ နူးညံ့စွာ ညှိနှိုင်းကြည့်ပါ။",
       },
       education: {
         upright:
-          "Discipline and a disciplined timetable will deliver standout performance. Mentors and senior faculty respect your composure.",
+          "စည်းကမ်းတကျ အချိန်ဇယားဆွဲပြီး ကြိုးစားမှုက ထူးချွန်တဲ့ ရလဒ်ကို ယူဆောင်လာပါမယ်။ ဆရာ၊ ဆရာမတွေရဲ့ လေးစားမှုကိုလည်း ရရှိပါမယ်။",
         reversed:
-          "Procrastination or resisting structured feedback is holding back your score. Set firm study blocks and protect them.",
+          "အချိန်ဆွဲနေခြင်းက ရမှတ်ကို ထိခိုက်စေနိုင်ပါတယ်။ နေ့စဉ် စာလုပ်ချိန်ကို အတိအကျ သတ်မှတ်ပြီး စတင်လိုက်ပါ။",
       },
       business: {
         upright:
-          "Authority, scalable systems, and decisive leadership bring lasting expansion. Step confidently into the decision-maker seat.",
+          "ခိုင်မာတဲ့ စနစ်တည်ဆောက်ခြင်းနဲ့ ပြတ်သားသော ဦးဆောင်မှုကြောင့် လုပ်ငန်းကြီးထွားလာပါမယ်။ ဆုံးဖြတ်ချက်ချရမယ့် နေရာမှာ ယုံကြည်မှုရှိရှိ ရပ်တည်ပါ။",
         reversed:
-          "Micromanagement or weak operational processes are slowing momentum. Delegate clearly and formalize your workflow.",
+          "အရာရာကို ကိုယ်တိုင်လိုက်ထိန်းနေခြင်းက တိုးတက်မှုကို နှေးစေပါတယ်။ တာဝန်ခွဲဝေပေးပြီး လုပ်ငန်းစဉ်ကို စနစ်တကျ ရေးဆွဲပါ။",
       },
     },
   },
   {
     id: 5,
     numeral: "V",
-    name: "The Hierophant",
-    element: "Earth",
-    archetype: "Sacred Wisdom",
+    name: "ဆရာသခင် (The Hierophant)",
+    element: "မြေဓာတ်",
+    archetype: "ပညာဉာဏ်နှင့် တန်ဖိုးထားမှု",
     motif: "eye",
     keywords: {
-      upright: ["Mentorship", "Tradition", "Shared values"],
-      reversed: ["Unconventional path", "Outgrown rules", "Independent thought"],
+      upright: ["လမ်းညွှန်မှု", "ရိုးရာတန်ဖိုး", "တူညီသော ခံယူချက်"],
+      reversed: ["ကိုယ်ပိုင်လမ်းကြောင်း", "ပုံသေနည်းမှ ခွဲထွက်ခြင်း", "လွတ်လပ်သောအတွေး"],
     },
     interpretations: {
       love: {
         upright:
-          "Alignment on core values, family harmony, and meaningful commitment come to the foreground.",
+          "တန်ဖိုးထားမှုချင်း တူညီခြင်း၊ မိသားစုသဘောတူညီမှုနှင့် ရေရှည်လက်တွဲလိုစိတ်များ ပိုမိုထင်ရှားလာပါမယ်။",
         reversed:
-          "Your relationship does not need to follow anyone else's script. Define commitment in a way that feels authentic to both of you.",
+          "သူများသတ်မှတ်ထားတဲ့ ပုံစံအတိုင်း လိုက်နေစရာမလိုပါဘူး။ နှစ်ဦးစလုံး စိတ်ချမ်းသာမယ့် ကိုယ်ပိုင်ဆက်ဆံရေးပုံစံကို တည်ဆောက်ပါ။",
       },
       education: {
         upright:
-          "Formal credentials, respected institutions, and experienced teachers offer direct doors to advancement.",
+          "အတွေ့အကြုံရှိ ဆရာများထံမှ လမ်းညွှန်မှုနှင့် တရားဝင် ဘွဲ့၊ လက်မှတ်များက သင့်အတွက် တံခါးကောင်းများ ဖွင့်ပေးပါမယ်။",
         reversed:
-          "Self-directed learning or an alternative specialization could suit you far better than the conventional route.",
+          "ပုံမှန်လမ်းကြောင်းထက် ကိုယ်တိုင်လေ့လာခြင်း သို့မဟုတ် အထူးပြုနယ်ပယ်အသစ်တစ်ခုက သင့်အတွက် ပိုသင့်တော်နိုင်ပါတယ်။",
       },
       business: {
         upright:
-          "Proven frameworks, compliance, and trusted industry alliances strengthen your credibility and client trust.",
+          "စိတ်ချရသော လုပ်ငန်းစဉ်များ၊ ဥပဒေဘောင်နှင့် ယုံကြည်ရသော မိတ်ဖက်များက သင့်လုပ်ငန်း၏ ဂုဏ်သိက္ခာကို မြှင့်တင်ပေးပါမယ်။",
         reversed:
-          "Break away from outdated industry habits—your edge lies in modernizing what competitors take for granted.",
+          "ခေတ်ဟောင်းနည်းလမ်းတွေကို ပြောင်းလဲပြီး ခေတ်မီဆန်းသစ်တဲ့ ဝန်ဆောင်မှုပေးနိုင်ခြင်းက သင့်ပြိုင်ဘက်တွေထက် သာလွန်စေပါမယ်။",
       },
     },
   },
   {
     id: 6,
     numeral: "VI",
-    name: "The Lovers",
-    element: "Air",
-    archetype: "Heartfelt Alignment",
+    name: "ချစ်သူနှစ်ဦး (The Lovers)",
+    element: "လေဓာတ်",
+    archetype: "နှလုံးသားချင်း ညီညွတ်မှု",
     motif: "chalice",
     keywords: {
-      upright: ["Union", "Soul alignment", "Conscious choice"],
-      reversed: ["Indecision", "Misaligned values", "Mixed priorities"],
+      upright: ["ပေါင်းစည်းမှု", "စိတ်ချင်းထပ်တူကျမှု", "နှလုံးသားဖြင့် ရွေးချယ်မှု"],
+      reversed: ["မပြတ်သားမှု", "တန်ဖိုးထားမှု ကွဲလွဲခြင်း", "ဦးစားပေး ရောထွေးမှု"],
     },
     interpretations: {
       love: {
         upright:
-          "Mutual attraction, heartfelt reciprocity, and an unmistakable sense of choosing each other consciously.",
+          "အပြန်အလှန် စွဲလမ်းချစ်ခင်မှု၊ နက်ရှိုင်းသော နားလည်မှုနှင့် တစ်ဦးကိုတစ်ဦး အလေးအနက် ရွေးချယ်မှုတို့ ဖြစ်ပေါ်နေပါတယ်။",
         reversed:
-          "A crossroads asks you to be honest about what you truly value rather than settling for half-hearted harmony.",
+          "လမ်းဆုံတစ်ခုမှာ ရောက်နေပါတယ်။ တကယ်တမ်း ကိုယ်လိုချင်တဲ့ အချစ်ရေးပုံစံကို ရိုးသားစွာ ပြန်ဆန်းစစ်ဖို့ လိုအပ်နေပါပြီ။",
       },
       education: {
         upright:
-          "Choosing a field you genuinely care about multiplies your excellence. Collaborative study partners also elevate your work.",
+          "ကိုယ်တကယ် စိတ်ဝင်စားတဲ့ ဘာသာရပ်ကို ရွေးချယ်နိုင်ရင် ထူးထူးချွန်ချွန် အောင်မြင်ပါမယ်။ စာအတူလေ့လာမယ့် မိတ်ဆွေကောင်းလည်း ရရှိနိုင်ပါတယ်။",
         reversed:
-          "Torn between two study paths? Weigh long-term resonance over short-term approval from others.",
+          "လမ်းကြောင်းနှစ်ခုကြား တွေဝေနေပါက သူများအမြင်ထက် ကိုယ့်ရေရှည်ဝါသနာကို ဦးစားပေး ရွေးချယ်ပါ။",
       },
       business: {
         upright:
-          "A harmonious partnership or aligned client relationship can double your reach. Shared ethics are the secret multiplier.",
+          "စိတ်တူကိုယ်တူ မိတ်ဖက် သို့မဟုတ် ဖောက်သည်ကောင်းတစ်ဦးနှင့် ပူးပေါင်းမှုက လုပ်ငန်းအရှိန်ကို နှစ်ဆတိုးစေပါမယ်။",
         reversed:
-          "Clarify roles and profit expectations before committing—unspoken differences now become costly later.",
+          "ပူးပေါင်းမလုပ်ခင် တာဝန်ခွဲဝေမှုနှင့် အကျိုးအမြတ်ခွဲဝေပုံကို ရှင်းရှင်းလင်းလင်း သဘောတူထားပါ။",
       },
     },
   },
   {
     id: 7,
     numeral: "VII",
-    name: "The Chariot",
-    element: "Water",
-    archetype: "Directed Triumph",
+    name: "စစ်ရထား (The Chariot)",
+    element: "ရေဓာတ်",
+    archetype: "ဦးတည်ချက်ရှိသော အောင်ပွဲ",
     motif: "compass",
     keywords: {
-      upright: ["Momentum", "Victory", "Focused drive"],
-      reversed: ["Detour", "Rushed pace", "Pulling two ways"],
+      upright: ["ရှေ့သို့အရှိန်", "အောင်မြင်မှု", "ပြင်းထန်သော စိတ်ဓာတ်"],
+      reversed: ["လမ်းကြောင်းလွဲမှု", "အလျင်စလိုဖြစ်မှု", "စိတ်နှစ်ခွဖြစ်ခြင်း"],
     },
     interpretations: {
       love: {
         upright:
-          "Forward motion clears old stagnation. Shared goals or travel together can accelerate emotional closeness.",
+          "ရပ်တန့်နေတဲ့ အခြေအနေတွေ ရှေ့ဆက်တိုးတက်လာပါပြီ။ အတူခရီးထွက်ခြင်း သို့မဟုတ် ရည်မှန်းချက်အတူထားခြင်းက ပိုမိုနီးစပ်စေပါမယ်။",
         reversed:
-          "Avoid forcing the timeline. Let feelings catch up with ambition so both hearts move at the same pace.",
+          "အချိန်ကို အတင်းတွန်းအားမပေးပါနဲ့။ နှစ်ဦးစလုံး စိတ်ချင်းညီညွတ်လာအောင် ဖြည်းဖြည်းချင်း ရှေ့ဆက်ပါ။",
       },
       education: {
         upright:
-          "Breakthrough determination—you are on track to surpass a competitive benchmark or admission hurdle.",
+          "ပြိုင်ဆိုင်မှုပြင်းထန်တဲ့ စာမေးပွဲ သို့မဟုတ် ဝင်ခွင့်တစ်ခုကို စိတ်ဓာတ်ခိုင်ခိုင်နဲ့ ကျော်ဖြတ်အောင်မြင်နိုင်ပါမယ်။",
         reversed:
-          "Re-center your compass before sprinting harder. Strategy beats sheer hours right now.",
+          "အချိန်အကြာကြီး စာဖတ်နေရုံထက် မှန်ကန်တဲ့ နည်းဗျူဟာကို အရင်ပြန်ညှိပြီးမှ အရှိန်တင်ပါ။",
       },
       business: {
         upright:
-          "Decisive expansion and competitive victory. Lock in your target market and execute with bold consistency.",
+          "လုပ်ငန်းချဲ့ထွင်မှုနှင့် ဈေးကွက်အောင်မြင်မှု ရရှိမည့်အချိန်ဖြစ်ပါတယ်။ ပစ်မှတ်ဖောက်သည်ကို တိတိကျကျ သတ်မှတ်ပြီး ရဲရဲဝံ့ဝံ့ လုပ်ဆောင်ပါ။",
         reversed:
-          "Check operational alignment before scaling. Fixing one bottleneck now prevents costly delays down the road.",
+          "လုပ်ငန်းမချဲ့ခင် အတွင်းပိုင်း အခက်အခဲတစ်ခုကို အရင်ရှင်းလင်းထားခြင်းက နောင်မှာ ဆုံးရှုံးမှုကို ကာကွယ်ပေးပါမယ်။",
       },
     },
   },
   {
     id: 8,
     numeral: "VIII",
-    name: "Strength",
-    element: "Fire",
-    archetype: "Gentle Courage",
+    name: "ခွန်အား (Strength)",
+    element: "မီးဓာတ်",
+    archetype: "နူးညံ့သော သတ္တိနှင့် ကြံ့ခိုင်မှု",
     motif: "flame",
     keywords: {
-      upright: ["Resilience", "Compassion", "Quiet mastery"],
-      reversed: ["Self-doubt", "Emotional fatigue", "Impatience"],
+      upright: ["ကြံ့ခိုင်မှု", "ကြင်နာမှု", "တည်ငြိမ်သော စွမ်းအား"],
+      reversed: ["ကိုယ့်ကိုယ်ကိုယ် သံသယ", "စိတ်ပင်ပန်းမှု", "စိတ်မရှည်မှု"],
     },
     interpretations: {
       love: {
         upright:
-          "Patience, tenderness, and emotional maturity dissolve tension and deepen genuine intimacy.",
+          "သည်းခံခြင်း၊ ကြင်နာခြင်းနှင့် ရင့်ကျက်သော နားလည်မှုက တင်းမာမှုအားလုံးကို ပြေပျောက်စေပြီး ချစ်ခြင်းကို ပိုနက်ရှိုင်းစေပါမယ်။",
         reversed:
-          "Old insecurities are asking for compassion, not self-criticism. Ground yourself before reacting.",
+          "ကိုယ့်ကိုယ်ကိုယ် အပြစ်တင်မနေဘဲ စိတ်အေးအေးထားပြီးမှ တုံ့ပြန်ပါ။ ကိုယ့်စိတ်ကို အရင်နှစ်သိမ့်ပေးဖို့ လိုပါတယ်။",
       },
       education: {
         upright:
-          "Steady endurance carries you through challenging material. Confidence grows noticeably with every practice round.",
+          "ခက်ခဲတဲ့ ဘာသာရပ်တွေကို မလျှော့တမ်း ကြိုးစားနိုင်စွမ်း ရှိနေပါတယ်။ လေ့ကျင့်လေလေ ယုံကြည်မှု ပိုတိုးလာလေလေ ဖြစ်ပါမယ်။",
         reversed:
-          "Imposter syndrome is loud, not accurate. Review how far you have already come and pace your energy.",
+          "ကိုယ့်ကိုယ်ကိုယ် မတော်ဘူးလို့ ထင်နေတဲ့စိတ်က အမှန်မဟုတ်ပါဘူး။ ကိုယ်ဖြတ်သန်းလာခဲ့တဲ့ တိုးတက်မှုတွေကို ပြန်ကြည့်ပြီး အားမွေးပါ။",
       },
       business: {
         upright:
-          "Calm negotiation and steady nerve win high-stakes deals. Soft power and consistency outperform aggression.",
+          "တည်ငြိမ်စွာ ညှိနှိုင်းနိုင်စွမ်းနှင့် စိတ်ရှည်မှုက အရေးကြီးတဲ့ အရောင်းအဝယ်တွေကို အောင်မြင်စေပါမယ်။",
         reversed:
-          "Protect your bandwidth—exhaustion clouds strategic judgment. Reset so you lead from composure.",
+          "အလုပ်အလွန်အကျွံ ပင်ပန်းနေရင် ဆုံးဖြတ်ချက် မှားနိုင်ပါတယ်။ ခဏအနားယူပြီး စိတ်ကြည်လင်မှ ဦးဆောင်ပါ။",
       },
     },
   },
   {
     id: 9,
     numeral: "IX",
-    name: "The Hermit",
-    element: "Earth",
-    archetype: "Inner Lantern",
+    name: "ရသေ့ (The Hermit)",
+    element: "မြေဓာတ်",
+    archetype: "အတွင်းမီးအိမ်နှင့် ဉာဏ်အလင်း",
     motif: "star",
     keywords: {
-      upright: ["Clarity", "Reflection", "Wise solitude"],
-      reversed: ["Isolation", "Overthinking", "Withdrawing too far"],
+      upright: ["ရှင်းလင်းမြင်သာမှု", "ပြန်လည်သုံးသပ်မှု", "တိတ်ဆိတ်သော ဉာဏ်ပညာ"],
+      reversed: ["အထီးကျန်မှု", "အတွေးလွန်ခြင်း", "အဆက်အသွယ်ဖြတ်မိခြင်း"],
     },
     interpretations: {
       love: {
         upright:
-          "A brief season of honest reflection clarifies what kind of love truly honors your spirit.",
+          "ကိုယ့်နှလုံးသားက တကယ်လိုအပ်တဲ့ အချစ်မျိုးက ဘာလဲဆိုတာ ရှင်းရှင်းလင်းလင်း သိမြင်လာမည့် ငြိမ်းချမ်းသော အချိန်ကာလဖြစ်ပါတယ်။",
         reversed:
-          "Do not lock your heart behind walls out of habit. Letting a trusted person in brings unexpected warmth.",
+          "အထီးကျန်စိတ်ကြောင့် လူတိုင်းနဲ့ ဝေးဝေးနေမိတာမျိုး မဖြစ်ပါစေနဲ့။ ယုံကြည်ရတဲ့သူတစ်ဦးကို စိတ်တံခါးဖွင့်ပေးကြည့်ပါ။",
       },
       education: {
         upright:
-          "Deep research, focused independent study, and seeking wisdom from a true specialist bring remarkable clarity.",
+          "နက်နက်နဲနဲ သုတေသနလုပ်ခြင်း၊ တစ်ဦးတည်း အာရုံစိုက်လေ့လာခြင်းနှင့် ကျွမ်းကျင်ပညာရှင်ထံ မေးမြန်းခြင်းက ထူးခြားတဲ့ တိုးတက်မှုပေးပါမယ်။",
         reversed:
-          "Studying completely alone may be keeping you stuck on one blind spot—ask a mentor or peer for perspective.",
+          "တစ်ယောက်တည်း ကြိတ်တွေးနေလို့ မရှင်းတဲ့အပိုင်းတွေကို ဆရာ သို့မဟုတ် သူငယ်ချင်းထံ အကူအညီတောင်းကြည့်ပါ။",
       },
       business: {
         upright:
-          "Step back from daily noise to refine your long-term strategy. Quality and niche mastery beat chasing every trend.",
+          "နေ့စဉ် အလုပ်ရှုပ်မှုတွေကနေ ခဏခွာပြီး ရေရှည်ဗျူဟာကို ပြန်သုံးသပ်ပါ။ အရည်အသွေးကောင်းမွန်မှုက အဓိကအောင်မြင်မှု ဖြစ်ပါမယ်။",
         reversed:
-          "Visibility matters now—do not keep a great product hidden while perfecting minor details.",
+          "အရမ်းပြည့်စုံအောင် စောင့်မနေဘဲ ကိုယ့်ထုတ်ကုန်/ဝန်ဆောင်မှုကို ဈေးကွက်ထဲ ချပြဖို့ အချိန်တန်ပါပြီ။",
       },
     },
   },
   {
     id: 10,
     numeral: "X",
-    name: "Wheel of Fortune",
-    element: "Fire",
-    archetype: "Turning Cycle",
+    name: "ကံကြမ္မာဘီး (Wheel of Fortune)",
+    element: "မီးဓာတ်",
+    archetype: "အလှည့်အပြောင်းကောင်း",
     motif: "wheel",
     keywords: {
-      upright: ["Fortunate shift", "Timing", "Destiny"],
-      reversed: ["Temporary delay", "Resisting change", "Repeat lesson"],
+      upright: ["ကံကောင်းသော အလှည့်အပြောင်း", "အချိန်အခါကောင်း", "ကံကြမ္မာ"],
+      reversed: ["ခေတ္တနှောင့်နှေးမှု", "အပြောင်းအလဲကို ငြင်းဆန်မှု", "ထပ်တလဲလဲ သင်ခန်းစာ"],
     },
     interpretations: {
       love: {
         upright:
-          "A serendipitous meeting or positive turning point shifts the emotional tide in your favor.",
+          "မမျှော်လင့်ထားတဲ့ ဆုံဆည်းမှု သို့မဟုတ် ကောင်းမွန်တဲ့ အလှည့်အပြောင်းတစ်ခုက အချစ်ရေးကို ပိုမိုတောက်ပစေပါမယ်။",
         reversed:
-          "Notice if an old relationship pattern is repeating. Choosing a new response breaks the cycle immediately.",
+          "အရင်ကလို အမှားမျိုး ထပ်ဖြစ်နေတာကို သတိပြုမိပါက ပုံစံအသစ်နဲ့ တုံ့ပြန်လိုက်ခြင်းဖြင့် အခြေအနေကို ချက်ချင်းပြောင်းလဲနိုင်ပါမယ်။",
       },
       education: {
         upright:
-          "Timing aligns smoothly—an unexpected opening, scholarship window, or favorable exam topic works in your favor.",
+          "အချိန်အခါကောင်းနဲ့ ကြုံဆုံနေပါတယ်။ ပညာသင်ဆု အခွင့်အလမ်း သို့မဟုတ် ကိုယ်ပြင်ဆင်ထားတဲ့ မေးခွန်းမျိုးနဲ့ တိုက်ဆိုင်နိုင်ပါတယ်။",
         reversed:
-          "A minor schedule shift is actually buying you valuable preparation time. Stay adaptable.",
+          "အချိန်ဇယား အနည်းငယ် နောက်ကျသွားခြင်းက ပိုမိုပြည့်စုံအောင် ပြင်ဆင်ဖို့ အချိန်ပိုရစေတာ ဖြစ်ပါတယ်။",
       },
       business: {
         upright:
-          "Market momentum swings upward. Move swiftly when a timely introduction or demand surge appears.",
+          "ဈေးကွက်အရှိန်အဟုန် အပေါ်ဘက်သို့ ပြန်လှည့်လာပါပြီ။ အခွင့်အလမ်းကောင်း သို့မဟုတ် မိတ်ဆက်ပေးမှုတစ်ခု ပေါ်လာရင် မြန်မြန်ဆုပ်ကိုင်ပါ။",
         reversed:
-          "Build cash-flow resilience for seasonal dips. Reviewing past cycles shows exactly how to stabilize growth.",
+          "ရာသီအလိုက် အတက်အကျအတွက် ငွေကြေးအရန်ထားရှိပါ။ အတိတ်အတွေ့အကြုံကို ပြန်ကြည့်ရင် တည်ငြိမ်အောင် ထိန်းနိုင်မယ့်နည်းကို တွေ့ပါမယ်။",
       },
     },
   },
   {
     id: 11,
     numeral: "XI",
-    name: "Justice",
-    element: "Air",
-    archetype: "Clear Equilibrium",
+    name: "တရားမျှတမှု (Justice)",
+    element: "လေဓာတ်",
+    archetype: "မျှတသော ဆုံးဖြတ်ချက်",
     motif: "scales",
     keywords: {
-      upright: ["Fairness", "Truth", "Balanced decision"],
-      reversed: ["Imbalance", "Avoided truth", "Unequal effort"],
+      upright: ["တရားမျှတမှု", "အမှန်တရား", "မျှတသော ရလဒ်"],
+      reversed: ["မညီမျှမှု", "ရှောင်လွှဲနေသော အမှန်တရား", "တစ်ဖက်သတ် ကြိုးစားမှု"],
     },
     interpretations: {
       love: {
         upright:
-          "Honest reciprocity and emotional fairness restore peace. What you give sincerely returns in equal measure.",
+          "အပြန်အလှန် ရိုးသားမှုနှင့် မျှတသော ဂရုစိုက်မှုက စိတ်အေးချမ်းမှုကို ပြန်လည်ယူဆောင်ပေးပါမယ်။ ကိုယ်စိတ်ရင်းနဲ့ ပေးသလောက် ပြန်ရပါမယ်။",
         reversed:
-          "Check whether effort and emotional accountability are balanced on both sides before investing more.",
+          "ဆက်ဆံရေးမှာ တစ်ဖက်တည်းကပဲ အမြဲအလျှော့ပေးနေရသလားဆိုတာ ပြန်ဆန်းစစ်ပြီး မျှတမှုရှိအောင် ပွင့်ပွင့်လင်းလင်း ဆွေးနွေးပါ။",
       },
       education: {
         upright:
-          "Fair evaluation and merit-based reward—your consistent work will be recognized accurately.",
+          "ကိုယ်ကြိုးစားထားသလောက် တရားမျှတတဲ့ ရလဒ်ကောင်းကို အပြည့်အဝ ပြန်လည်ရရှိပါမယ်။",
         reversed:
-          "Double-check requirements, citations, and exam rubrics so small technicalities do not reduce your score.",
+          "စာမေးပွဲ စည်းကမ်းချက်များနှင့် အသေးစိတ်အချက်အလက်များကို သေချာပြန်စစ်ပါ—အသေးအဖွဲအမှားကြောင့် အမှတ်မလျော့ပါစေနဲ့။",
       },
       business: {
         upright:
-          "Contracts, legal clarity, and transparent pricing protect your upside and attract serious partners.",
+          "စာချုပ်စာတမ်း ခိုင်မာမှုနှင့် ပွင့်လင်းမြင်သာသော ဈေးနှုန်းစနစ်က ဖောက်သည်နှင့် မိတ်ဖက်ကောင်းများကို ဆွဲဆောင်ပေးပါမယ်။",
         reversed:
-          "Put every verbal agreement in writing and audit hidden costs before signing off.",
+          "နှုတ်ကတိတိုင်းကို စာချုပ်ဖြင့် မှတ်တမ်းတင်ပြီး မမြင်ရတဲ့ ကုန်ကျစရိတ်တွေကို သေချာစစ်ဆေးပြီးမှ လက်မှတ်ထိုးပါ။",
       },
     },
   },
   {
     id: 12,
     numeral: "XII",
-    name: "The Hanged One",
-    element: "Water",
-    archetype: "Sacred Perspective",
+    name: "ရှုထောင့်သစ် (The Hanged One)",
+    element: "ရေဓာတ်",
+    archetype: "အမြင်သစ်နှင့် ခေတ္တရပ်တန့်မှု",
     motif: "eye",
     keywords: {
-      upright: ["New viewpoint", "Intentional pause", "Insight"],
-      reversed: ["Stalling", "Needless sacrifice", "Ready to move"],
+      upright: ["ရှုထောင့်အသစ်", "ရည်ရွယ်ချက်ရှိရှိ ခဏနားမှု", "ထိုးထွင်းသိမြင်မှု"],
+      reversed: ["အချိန်ဆွဲမိခြင်း", "မလိုအပ်ဘဲ အနစ်နာခံမှု", "ရှေ့ဆက်ရန်အချိန်"],
     },
     interpretations: {
       love: {
         upright:
-          "Viewing the situation through your partner's eyes unlocks a gentle breakthrough that pushing never could.",
+          "တစ်ဖက်သူရဲ့ နေရာကနေ ဝင်ခံစားကြည့်လိုက်ခြင်းက အတင်းဖိအားပေးတာထက် ပိုကောင်းတဲ့ ပြေလည်မှုကို ယူဆောင်ပေးပါမယ်။",
         reversed:
-          "Waiting passively for someone else to decide has run its course. Reclaim your own movement.",
+          "သူများဆုံးဖြတ်ချက်ကိုချည်း ထိုင်စောင့်နေရတဲ့ အချိန်ကုန်ဆုံးပါပြီ။ ကိုယ့်ဘဝအတွက် ကိုယ်တိုင် ရှေ့ဆက်လှမ်းပါ။",
       },
       education: {
         upright:
-          "A fresh mental model turns a confusing subject into something crystal clear. Try visual or reverse-engineered study.",
+          "ခက်ခဲနေတဲ့ ဘာသာရပ်ကို ပုံစံအသစ် (ဥပမာ- ပုံဆွဲမှတ်ခြင်း၊ ဥပမာဖြင့်တွေးခြင်း) နဲ့ လေ့လာကြည့်ရင် ချက်ချင်း ရှင်းလင်းသွားပါမယ်။",
         reversed:
-          "Stop circling the same doubt—commit to a study decision and let momentum build.",
+          "သံသယတွေထဲမှာပဲ လှည့်ပတ်မနေဘဲ ဆုံးဖြတ်ချက်တစ်ခု ချပြီး စတင်လေ့လာလိုက်ပါ။",
       },
       business: {
         upright:
-          "Pausing briefly to rethink positioning reveals a smarter, leaner path to profit.",
+          "ခဏရပ်ပြီး လုပ်ငန်းရပ်တည်ပုံကို ရှုထောင့်သစ်ကနေ ပြန်ကြည့်လိုက်ရင် ကုန်ကျစရိတ်သက်သာပြီး အမြတ်ပိုများမယ့် နည်းလမ်းကို တွေ့ပါမယ်။",
         reversed:
-          "Delaying an obvious pivot is costing opportunity. Release what no longer yields return.",
+          "ပြောင်းလဲဖို့ လိုအပ်နေပြီဖြစ်တဲ့ အပိုင်းကို ထပ်မနှောင့်နှေးဘဲ အကျိုးမရှိတော့တဲ့ အလုပ်တွေကို ရဲရဲလွှတ်ချပါ။",
       },
     },
   },
   {
     id: 13,
     numeral: "XIII",
-    name: "Death",
-    element: "Water",
-    archetype: "Deep Renewal",
+    name: "ပြောင်းလဲမှုကြီး (Death)",
+    element: "ရေဓာတ်",
+    archetype: "အဟောင်းပြီးဆုံး၍ အသစ်မွေးဖွားခြင်း",
     motif: "moon",
     keywords: {
-      upright: ["Transformation", "Clean slate", "Rebirth"],
-      reversed: ["Clinging to the past", "Slow transition", "Fear of release"],
+      upright: ["အသွင်ပြောင်းလဲမှု", "စာမျက်နှာသစ်", "ပြန်လည်မွေးဖွားခြင်း"],
+      reversed: ["အတိတ်ကို ဖက်တွယ်မှု", "အပြောင်းအလဲ နှေးကွေးမှု", "လွှတ်ချရန် ကြောက်စိတ်"],
     },
     interpretations: {
       love: {
         upright:
-          "An outgrown chapter closes gracefully so a far more authentic, vibrant connection can take root.",
+          "ကိုယ်နဲ့ မကိုက်ညီတော့တဲ့ အခန်းကဏ္ဍဟောင်းတစ်ခု အေးချမ်းစွာ ပြီးဆုံးပြီး ပိုမိုစစ်မှန်နွေးထွေးတဲ့ အချစ်သစ် စတင်လာပါမယ်။",
         reversed:
-          "Holding onto old resentments or past attachments delays the renewal waiting right at your doorstep.",
+          "အတိတ်က နာကျင်မှုတွေကို ဆက်ဖက်တွယ်ထားခြင်းက ရှေ့မှာစောင့်နေတဲ့ ပျော်ရွှင်မှုအသစ်ကို နှောင့်နှေးစေပါတယ်။",
       },
       education: {
         upright:
-          "You are graduating from an old level of thinking. Dropping ineffective study habits produces a sudden leap.",
+          "အတွေးအခေါ်အဆင့်အတန်းသစ်တစ်ခုသို့ တက်လှမ်းနေပါပြီ။ အကျိုးမရှိတဲ့ စာကျက်နည်းဟောင်းတွေကို စွန့်လွှတ်လိုက်ရင် ရလဒ်ကောင်း ချက်ချင်းတက်လာပါမယ်။",
         reversed:
-          "Let go of outdated expectations about how your path 'should' look—evolution is your friend.",
+          "အရင်က တွေးထားတဲ့ ပုံသေနည်းတွေကို လွှတ်ချပြီး အပြောင်းအလဲကို လက်ခံလိုက်ပါ။",
       },
       business: {
         upright:
-          "A decisive rebrand, pivot, or sunsetting of low-margin work clears space for much stronger profitability.",
+          "Brand အသစ်ပြန်လည်တည်ဆောက်ခြင်း သို့မဟုတ် အမြတ်နည်းတဲ့အပိုင်းကို ရပ်နားပြီး အဓိကလုပ်ငန်းကို ပြောင်းလဲခြင်းက ဝင်ငွေပိုကောင်းစေပါမယ်။",
         reversed:
-          "Keeping a stagnant offer alive drains energy from your next breakthrough. Simplify boldly.",
+          "မတိုးတက်တော့တဲ့ အလုပ်တစ်ခုကို ဆက်ထိန်းထားခြင်းက စွမ်းအင်ကုန်စေပါတယ်။ ရဲရဲဝံ့ဝံ့ ရိုးရှင်းအောင် ပြန်ပြင်ပါ။",
       },
     },
   },
   {
     id: 14,
     numeral: "XIV",
-    name: "Temperance",
-    element: "Fire",
-    archetype: "Golden Alchemy",
+    name: "သမာဓိနှင့် ဟန်ချက် (Temperance)",
+    element: "မီးဓာတ်",
+    archetype: "ငြိမ်းချမ်းသော ပေါင်းစပ်မှု",
     motif: "chalice",
     keywords: {
-      upright: ["Harmony", "Patience", "Skilled blending"],
-      reversed: ["Extremes", "Impatience", "Off-balance pace"],
+      upright: ["ဟန်ချက်ညီမှု", "စိတ်ရှည်မှု", "လိုက်ဖက်ညီသော ပေါင်းစပ်မှု"],
+      reversed: ["အစွန်းရောက်မှု", "စိတ်လောမှု", "ဟန်ချက်ပျက်ခြင်း"],
     },
     interpretations: {
       love: {
         upright:
-          "Peaceful chemistry, mutual healing, and natural rhythm. Two different worlds blend into something steady and rare.",
+          "အေးချမ်းသာယာပြီး တစ်ဦးကိုတစ်ဦး ကုစားပေးနိုင်တဲ့ ဆက်ဆံရေးဖြစ်ပါတယ်။ မတူညီတဲ့ စရိုက်နှစ်ခုက လှပစွာ ပေါင်းစပ်နိုင်ပါမယ်။",
         reversed:
-          "All-or-nothing reactions create avoidable turbulence. Small, calm adjustments restore warmth quickly.",
+          "စိတ်လောပြီး အစွန်းရောက် တုံ့ပြန်မိခြင်းကို ရှောင်ကြဉ်ပါ။ အေးဆေးညှိနှိုင်းလိုက်ရင် နွေးထွေးမှု မြန်မြန်ပြန်ရပါမယ်။",
       },
       education: {
         upright:
-          "Balanced pacing between study, rest, and revision produces your highest retention and calm exam performance.",
+          "စာလေ့လာချိန်၊ အနားယူချိန်နှင့် ပြန်လှန်လေ့ကျင့်ချိန် မျှတနေခြင်းက စာမေးပွဲမှာ စိတ်အေးချမ်းစွာ အကောင်းဆုံးဖြေဆိုနိုင်စေပါမယ်။",
         reversed:
-          "Avoid last-minute marathons followed by total burnout. Consistency wins the long race.",
+          "နောက်ဆုံးအချိန်မှ ညလုံးပေါက် ဖိကျက်ပြီး ပင်ပန်းသွားတာမျိုး မဖြစ်အောင် နေ့စဉ်ပုံမှန် နည်းနည်းချင်း လုပ်သွားပါ။",
       },
       business: {
         upright:
-          "Sustainable growth through smart blending of creativity and financial discipline. Partnerships flow smoothly.",
+          "ဖန်တီးနိုင်စွမ်းနှင့် ငွေကြေးစီမံခန့်ခွဲမှုကို မျှတစွာ ပေါင်းစပ်နိုင်ခြင်းက ရေရှည်တည်တံ့သော တိုးတက်မှုကို ဖြစ်စေပါမယ်။",
         reversed:
-          "Rebalance ambition with operational capacity so quality stays high as demand rises.",
+          "အမှာစာများလာချိန်မှာ အရည်အသွေးမကျသွားအောင် လုပ်ငန်းစွမ်းဆောင်ရည်နှင့် ရည်မှန်းချက်ကို ဟန်ချက်ပြန်ညှိပါ။",
       },
     },
   },
   {
     id: 15,
     numeral: "XV",
-    name: "The Devil",
-    element: "Earth",
-    archetype: "Shadow & Desire",
+    name: "စွဲလမ်းမှုစမ်းသပ်ချက် (The Devil)",
+    element: "မြေဓာတ်",
+    archetype: "ဆန္ဒနှင့် လွတ်မြောက်မှု",
     motif: "flame",
     keywords: {
-      upright: ["Intense pull", "Ambition", "Attachment test"],
-      reversed: ["Liberation", "Breaking habits", "Reclaimed freedom"],
+      upright: ["ပြင်းထန်သော ဆွဲဆောင်မှု", "ရည်မှန်းချက်ကြီးမှု", "စွဲလမ်းမှုစမ်းသပ်ချက်"],
+      reversed: ["လွတ်မြောက်မှု", "အကျင့်ဆိုးဖြတ်ခြင်း", "ကိုယ်ပိုင်လွတ်လပ်ခွင့်"],
     },
     interpretations: {
       love: {
         upright:
-          "Intense magnetism is undeniable—just stay mindful that passion stays rooted in respect rather than obsession.",
+          "ဆွဲဆောင်မှု အလွန်ပြင်းထန်နေပါတယ်။ သို့သော် စွဲလမ်းမှုထက် တစ်ဦးကိုတစ်ဦး လေးစားမှုအပေါ် အခြေခံနိုင်အောင် သတိပြုပါ။",
         reversed:
-          "You are breaking free from unhealthy dynamics or emotional loops and stepping into clearer self-respect.",
+          "စိတ်ပင်ပန်းစေတဲ့ ဆက်ဆံရေးပုံစံဟောင်းတွေကနေ လွတ်မြောက်ပြီး ကိုယ့်ကိုယ်ကိုယ် ပိုလေးစားတဲ့ အဆင့်သို့ ရောက်လာပါပြီ။",
       },
       education: {
         upright:
-          "Watch out for distractions, doom-scrolling, or perfectionism traps stealing your peak study hours.",
+          "ဖုန်းအသုံးများခြင်း၊ အာရုံလွဲစရာများနှင့် အလွန်အကျွံ ပြီးပြည့်စုံလိုစိတ်တို့က သင့်စာလေ့လာချိန်ကို ခိုးယူနေနိုင်ပါတယ်။",
         reversed:
-          "A distracting habit loses its grip—your focus returns sharply once you remove one obvious temptation.",
+          "အာရုံပျက်စေတဲ့ အကျင့်တစ်ခုကို ဖယ်ရှားလိုက်တာနဲ့ စာလေ့လာမှု အာရုံစူးစိုက်နိုင်စွမ်း သိသိသာသာ ပြန်တက်လာပါမယ်။",
       },
       business: {
         upright:
-          "High material drive can generate big wins, provided you avoid golden-handcuff deals or short-term shortcuts.",
+          "ငွေကြေးရည်မှန်းချက် ကြီးမားမှုက အမြတ်ကြီးရစေနိုင်သော်လည်း ရေရှည်ချည်နှောင်ခံရမယ့် သဘောတူညီချက်မျိုးကို ရှောင်ကြဉ်ပါ။",
         reversed:
-          "Stepping out of an unfair arrangement or debt cycle opens cleaner, more sovereign prosperity.",
+          "မမျှတတဲ့ အလုပ်စာချုပ် သို့မဟုတ် အကြွေးဝန်ထုပ်ဝန်ပိုးကနေ လွတ်မြောက်ပြီး ပိုမိုသန့်ရှင်းသော စီးပွားရေးလမ်းကြောင်း ပွင့်လာပါမယ်။",
       },
     },
   },
   {
     id: 16,
     numeral: "XVI",
-    name: "The Tower",
-    element: "Fire",
-    archetype: "Sudden Awakening",
+    name: "မျှော်စင် (The Tower)",
+    element: "မီးဓာတ်",
+    archetype: "ရုတ်တရက် နိုးထမှုနှင့် အမှန်တရား",
     motif: "sword",
     keywords: {
-      upright: ["Truth revealed", "Breakthrough", "Clearing illusions"],
-      reversed: ["Softened shift", "Delayed change", "Internal realization"],
+      upright: ["အမှန်တရားပေါ်ထွက်မှု", "ထိုးဖောက်ပြောင်းလဲမှု", "အထင်မှားရှင်းလင်းခြင်း"],
+      reversed: ["ညင်သာသော အပြောင်းအလဲ", "နှောင့်နှေးနေသော ပြုပြင်မှု", "အတွင်းစိတ်သဘောပေါက်မှု"],
     },
     interpretations: {
       love: {
         upright:
-          "A candid revelation clears away illusion. Though startling at first, honesty rebuilds love on solid ground.",
+          "ပွင့်လင်းသော အမှန်တရားတစ်ခု ပေါ်ထွက်လာပါမယ်။ အစမှာ အံ့ဩစရာဖြစ်နိုင်ပေမယ့် အထင်မှားတွေ ရှင်းသွားပြီး ခိုင်မာတဲ့အခြေခံအသစ် ရရှိပါမယ်။",
         reversed:
-          "You already sense what needs to shift—addressing it proactively prevents unnecessary drama later.",
+          "ပြောင်းလဲဖို့ လိုနေတာကို စိတ်ထဲသိနေပြီးသားပါ။ စောစောစီးစီး ပွင့်ပွင့်လင်းလင်း ဖြေရှင်းလိုက်ခြင်းက နောက်ပိုင်းပြဿနာကြီးကို ကာကွယ်ပေးပါမယ်။",
       },
       education: {
         upright:
-          "A wake-up call about preparation or direction arrives just in time to help you rebuild a far stronger plan.",
+          "ပြင်ဆင်မှုနဲ့ ပတ်သက်ပြီး အရေးကြီးတဲ့ သတိပေးချက်တစ်ခု အချိန်မီ ရောက်လာပါပြီ။ အခုချက်ချင်း နည်းလမ်းပြင်လိုက်ရင် ပိုခိုင်မာတဲ့ ရလဒ်ရပါမယ်။",
         reversed:
-          "Quietly updating your strategy now spares you from a stressful last-minute scramble.",
+          "နောက်ဆုံးအချိန်မှ ကမန်းကတန်း မဖြစ်အောင် အခုကတည်းက စာလေ့လာနည်းကို အေးဆေးပြင်ဆင်ထားပါ။",
       },
       business: {
         upright:
-          "Sudden market or structural change exposes a weak foundation—and hands you the chance to rebuild smarter.",
+          "ဈေးကွက်အပြောင်းအလဲက အားနည်းချက်တစ်ခုကို မြင်သာစေပြီး ပိုမိုခိုင်မာစနစ်ကျအောင် ပြန်လည်တည်ဆောက်ဖို့ အခွင့်အရေးပေးပါမယ်။",
         reversed:
-          "A stress-test reveals vulnerabilities early. Fortify operations now while you still hold full control.",
+          "အားနည်းချက်တွေကို စောစောစီးစီး မြင်တွေ့နေရပါပြီ။ အခြေအနေကို ထိန်းချုပ်နိုင်တုန်းမှာ လုပ်ငန်းစနစ်ကို အားဖြည့်ထားပါ။",
       },
     },
   },
   {
     id: 17,
     numeral: "XVII",
-    name: "The Star",
-    element: "Air",
-    archetype: "Radiant Hope",
+    name: "ကြယ်စင် (The Star)",
+    element: "လေဓာတ်",
+    archetype: "တောက်ပသော မျှော်လင့်ချက်",
     motif: "star",
     keywords: {
-      upright: ["Renewal", "Inspiration", "Guided destiny"],
-      reversed: ["Temporary doubt", "Low morale", "Reconnect with vision"],
+      upright: ["ကုစားမှု", "မျှော်လင့်ချက်", "လမ်းပြအလင်းရောင်"],
+      reversed: ["ခေတ္တစိတ်ဓာတ်ကျမှု", "ယုံကြည်မှုလျော့ခြင်း", "ရည်မှန်းချက်ပြန်ရှာရန်"],
     },
     interpretations: {
       love: {
         upright:
-          "Gentle healing, sincere hope, and soul-level optimism. A wish close to your heart is aligning quietly.",
+          "နူးညံ့သော ကုစားမှု၊ စစ်မှန်သော မျှော်လင့်ချက်နှင့် စိတ်ချမ်းသာမှုများ ဝင်ရောက်လာပါပြီ။ သင့်နှလုံးသားထဲက ဆုတောင်းတစ်ခု တိတ်တဆိတ် ပြည့်စုံလာနေပါတယ်။",
         reversed:
-          "Do not let past disappointment dim your faith in genuine affection—brighter energy is already approaching.",
+          "အတိတ်က စိတ်ပျက်မှုတွေကြောင့် အချစ်အပေါ် ယုံကြည်မှု မလျော့ပါနဲ့။ ပိုမိုတောက်ပတဲ့ စွမ်းအင်က သင့်ဆီ ချဉ်းကပ်နေပါပြီ။",
       },
       education: {
         upright:
-          "Inspired clarity and standout originality. Your long-term academic dream is well within reach.",
+          "ဉာဏ်အလင်းပွင့်လင်းပြီး ကိုယ်ပိုင်ဖန်တီးနိုင်စွမ်း ထွန်းတောက်နေပါတယ်။ သင့်ရေရှည်ပညာရေး အိပ်မက်ကို လက်လှမ်းမီနေပါပြီ။",
         reversed:
-          "Reconnect with *why* you started this journey; inspiration returns the moment pressure gives way to purpose.",
+          "ဒီပညာရေးလမ်းကြောင်းကို ဘာကြောင့် စတင်ခဲ့သလဲဆိုတဲ့ ရည်ရွယ်ချက်ကို ပြန်သတိရလိုက်ပါ—စိတ်အားထက်သန်မှု ချက်ချင်းပြန်ဝင်လာပါမယ်။",
       },
       business: {
         upright:
-          "Magnetic brand reputation, visionary alignment, and long-term goodwill attract ideal opportunities.",
+          "ကောင်းမွန်သော Brand ဂုဏ်သတင်းနှင့် ရေရှည်အမြင်တို့ကြောင့် အကောင်းဆုံး ဖောက်သည်နှင့် အခွင့်အလမ်းများ အလိုလို ဆွဲဆောင်လာပါမယ်။",
         reversed:
-          "Keep faith in the bigger vision while adjusting short-term tactics—results are closer than they appear.",
+          "ရေတိုနည်းဗျူဟာကို အနည်းငယ်ပြင်ဆင်ရင်း ရေရှည်ရည်မှန်းချက်ကို ယုံကြည်ထားပါ—အောင်မြင်မှုက ထင်ထားတာထက် ပိုနီးနေပါပြီ။",
       },
     },
   },
   {
     id: 18,
     numeral: "XVIII",
-    name: "The Moon",
-    element: "Water",
-    archetype: "Dreaming Horizon",
+    name: "လမင်း (The Moon)",
+    element: "ရေဓာတ်",
+    archetype: "နက်နဲသော ခံစားချက်နှင့် မြူခိုး",
     motif: "moon",
     keywords: {
-      upright: ["Mystery", "Subconscious insight", "Navigate gently"],
-      reversed: ["Fog lifting", "Clarity returning", "Truth unveiled"],
+      upright: ["နက်နဲမှု", "အိပ်မက်နှင့် အာရုံ", "သတိဖြင့်လျှောက်လှမ်းမှု"],
+      reversed: ["မြူခိုးကွဲခြင်း", "ရှင်းလင်းလာမှု", "အမှန်တရားပေါ်ခြင်း"],
     },
     interpretations: {
       love: {
         upright:
-          "Emotions run deep and poetic, though assumptions can distort reality. Ask gently rather than guessing in the dark.",
+          "ခံစားချက်တွေ နက်ရှိုင်းနေသော်လည်း ကိုယ့်ဘာသာ မှန်းဆတွေးပူမိခြင်းက စိတ်ရှုပ်စေနိုင်ပါတယ်။ မှန်းမနေဘဲ ညင်သာစွာ တိုက်ရိုက်မေးကြည့်ပါ။",
         reversed:
-          "Confusion and mixed signals are finally clearing—honest understanding replaces lingering uncertainty.",
+          "ရှုပ်ထွေးမှုနဲ့ မပြတ်သားမှုတွေ အဆုံးသတ်ပြီး နှစ်ဦးကြား ရှင်းလင်းသော နားလည်မှု ပြန်လည်ရရှိလာပါမယ်။",
       },
       education: {
         upright:
-          "Creative imagination shines, while facts need double-checking. Clarify exam expectations early.",
+          "စိတ်ကူးဉာဏ်ကောင်းသော်လည်း အချက်အလက်အသေးစိတ်ကို သေချာပြန်စစ်ပါ။ စာမေးပွဲပုံစံကို ကြိုတင်ရှင်းလင်းအောင် မေးထားပါ။",
         reversed:
-          "A topic that once felt foggy suddenly clicks into place with unmistakable clarity.",
+          "အရင်က နားမလည်ဘဲ ဝေဝါးနေတဲ့ သင်ခန်းစာတစ်ခု ရုတ်တရက် ရှင်းရှင်းလင်းလင်း သဘောပေါက်သွားပါမယ်။",
       },
       business: {
         upright:
-          "Not every detail is visible yet. Gather data, verify assumptions, and avoid rushed commitments in the dark.",
+          "အချက်အလက်အားလုံး မမြင်ရသေးပါ။ ဒေတာသေချာစုဆောင်းပြီး အတည်ပြုပြီးမှ အရေးကြီးဆုံးဖြတ်ချက် ချပါ။",
         reversed:
-          "Hidden variables come into full view, allowing you to make a confident, well-informed decision.",
+          "မမြင်ရသေးတဲ့ အချက်တွေ ရှင်းလင်းစွာ ပေါ်ထွက်လာတာကြောင့် ယုံကြည်မှုရှိရှိ ဆုံးဖြတ်နိုင်ပါတော့မယ်။",
       },
     },
   },
   {
     id: 19,
     numeral: "XIX",
-    name: "The Sun",
-    element: "Fire",
-    archetype: "Golden Clarity",
+    name: "နေမင်း (The Sun)",
+    element: "မီးဓာတ်",
+    archetype: "ရွှေရောင် အောင်မြင်မှုနှင့် ပျော်ရွှင်မှု",
     motif: "sun",
     keywords: {
-      upright: ["Joy", "Success", "Unmistakable warmth"],
-      reversed: ["Brief cloud", "Understated win", "Celebrate progress"],
+      upright: ["ပျော်ရွှင်မှု", "ထင်ရှားသော အောင်မြင်မှု", "နွေးထွေးကြည်လင်မှု"],
+      reversed: ["ခေတ္တတိမ်ဖုံးမှု", "သတိမထားမိသော အောင်မြင်မှု", "တိုးတက်မှုကို ဂုဏ်ပြုပါ"],
     },
     interpretations: {
       love: {
         upright:
-          "Radiant happiness, mutual openness, and joyful milestones. Love feels warm, effortless, and celebratory.",
+          "ပျော်ရွှင်ကြည်နူးမှု၊ ပွင့်လင်းရိုးသားမှုနှင့် ဂုဏ်ယူစရာ အချစ်ရေးမှတ်တိုင်များ ရောက်ရှိလာပါပြီ။ နွေးထွေးပြီး သဘာဝကျတဲ့ ချစ်ခြင်းဖြစ်ပါတယ်။",
         reversed:
-          "Goodness is already present—do not let minor worries overshadow a genuinely bright connection.",
+          "ကောင်းမွန်တဲ့ အခြေအနေတွေ ရှိနေပြီးသားပါ—အသေးအဖွဲ စိုးရိမ်စိတ်တွေကြောင့် လက်ရှိပျော်ရွှင်မှုကို မဖုံးလွှမ်းပါစေနဲ့။",
       },
       education: {
         upright:
-          "Shining achievement, top marks, and proud recognition. Your preparation pays off visibly.",
+          "ဂုဏ်ထူး၊ အမှတ်ကောင်းနှင့် ချီးကျူးဂုဏ်ပြုမှုများ ရရှိမည့် အလွန်ကောင်းမွန်သော နိမိတ်ဖြစ်ပါတယ်။ သင့်ကြိုးစားမှု အရာထင်ပါပြီ။",
         reversed:
-          "Success is still yours—just give yourself credit for steady progress instead of chasing impossible perfection.",
+          "အောင်မြင်မှုက သင့်ဘက်မှာ ရှိနေတုန်းပါပဲ။ အရမ်းပြီးပြည့်စုံအောင် ဖိအားမပေးဘဲ ကိုယ့်တိုးတက်မှုကို ဂုဏ်ယူပါ။",
       },
       business: {
         upright:
-          "Clear prosperity, high visibility, and strong client enthusiasm. Launch, pitch, and shine boldly.",
+          "ထင်ရှားသော စီးပွားတိုးတက်မှု၊ ဖောက်သည်အားပေးမှုနှင့် ဝင်ငွေကောင်းမွန်မှုတို့ ရရှိပါမယ်။ ယုံကြည်မှုရှိရှိ မိတ်ဆက်ရောင်းချလိုက်ပါ။",
         reversed:
-          "Momentum is positive; a small polish in presentation will unlock the full spotlight you deserve.",
+          "အရှိန်အဟုန် ကောင်းနေပါပြီ။ တင်ဆက်ပုံ အနည်းငယ် ပြန်လှပအောင် ပြင်လိုက်ရုံနဲ့ အာရုံစိုက်မှုအပြည့် ရရှိပါမယ်။",
       },
     },
   },
   {
     id: 20,
     numeral: "XX",
-    name: "Judgement",
-    element: "Fire",
-    archetype: "Higher Calling",
+    name: "အဆင့်မြင့်တက်လှမ်းမှု (Judgement)",
+    element: "မီးဓာတ်",
+    archetype: "ဘဝ၏ ခေါ်သံနှင့် နိုးထမှု",
     motif: "crown",
     keywords: {
-      upright: ["Awakening", "Milestone decision", "Elevation"],
-      reversed: ["Self-criticism", "Hesitating on the call", "Second-guessing"],
+      upright: ["နိုးထမှု", "အရေးပါသော ဆုံးဖြတ်ချက်", "အဆင့်မြင့်တက်လှမ်းမှု"],
+      reversed: ["ကိုယ့်ကိုယ်ကိုယ် ဝေဖန်မှု", "တွေဝေဆိုင်းငံ့မှု", "နောင်တ"],
     },
     interpretations: {
       love: {
         upright:
-          "A meaningful renewal or heartfelt realization elevates your relationship to a more mature, honest level.",
+          "ပိုမိုရင့်ကျက်ပြီး စစ်မှန်သော အဆင့်တစ်ခုသို့ အချစ်ရေး တက်လှမ်းလာပါမယ်။ အရေးပါသော သဘောပေါက်မှုတစ်ခု ရရှိပါမယ်။",
         reversed:
-          "Forgive past mistakes—yours or theirs—so you can step cleanly into the next chapter.",
+          "အတိတ်က အမှားလေးတွေကို ခွင့်လွှတ်ပေးလိုက်မှသာ စာမျက်နှာသစ်ကို ပေါ့ပါးစွာ စတင်နိုင်ပါမယ်။",
       },
       education: {
         upright:
-          "A defining academic milestone or calling becomes unmistakable. Answer the opportunity with conviction.",
+          "သင့်ပညာရေးဘဝအတွက် အရေးပါတဲ့ အခွင့်အလမ်းကောင်းတစ်ခု ထင်ရှားစွာ ပေါ်လာပါပြီ။ ယုံကြည်မှုရှိရှိ ဖမ်းဆုပ်လိုက်ပါ။",
         reversed:
-          "Silence harsh inner judgment; constructive review serves you far better than regret.",
+          "ကိုယ့်ကိုယ်ကိုယ် ပြင်းပြင်းထန်ထန် အပြစ်တင်နေခြင်းကို ရပ်ပြီး အပြုသဘောဆောင်တဲ့ ပြန်လည်သုံးသပ်မှုသာ လုပ်ပါ။",
       },
       business: {
         upright:
-          "Time to level up—your past experience converges into a higher-tier role, offer, or strategic breakthrough.",
+          "အဆင့်တစ်ဆင့် မြင့်တက်ဖို့ အချိန်တန်ပါပြီ။ အရင်အတွေ့အကြုံအားလုံး စုစည်းပြီး ပိုကြီးမားတဲ့ ရာထူး သို့မဟုတ် လုပ်ငန်းအဆင့်သို့ ရောက်ရှိပါမယ်။",
         reversed:
-          "Stop second-guessing an opportunity you are already qualified to lead.",
+          "သင်အရည်အချင်း ပြည့်မီပြီးသား အခွင့်အလမ်းတစ်ခုကို ထပ်မံတွေဝေမနေဘဲ လက်ခံလိုက်ပါ။",
       },
     },
   },
   {
     id: 21,
     numeral: "XXI",
-    name: "The World",
-    element: "Earth",
-    archetype: "Wholeness & Mastery",
+    name: "ကမ္ဘာလောက (The World)",
+    element: "မြေဓာတ်",
+    archetype: "ပြည့်စုံပြီးမြောက်မှုနှင့် နိုင်ငံတကာအမြင်",
     motif: "wheel",
     keywords: {
-      upright: ["Completion", "Fulfillment", "Global horizon"],
-      reversed: ["Final 10%", "Loose ends", "Almost there"],
+      upright: ["ပြီးမြောက်အောင်မြင်မှု", "ပြည့်စုံမှု", "ကျယ်ပြန့်သော အခွင့်အလမ်း"],
+      reversed: ["နောက်ဆုံး ၁၀%", "လက်စသတ်ရန်ကျန်မှု", "ပန်းတိုင်အနီး"],
     },
     interpretations: {
       love: {
         upright:
-          "Deep fulfillment, emotional wholeness, and a cycle reaching a joyful, lasting milestone together.",
+          "နက်ရှိုင်းသော စိတ်ကျေနပ်မှု၊ ပြည့်စုံမှုနှင့် ပျော်ရွှင်ဖွယ် ရေရှည်မှတ်တိုင်တစ်ခုသို့ အတူရောက်ရှိမည့် အကောင်းဆုံးနိမိတ်ဖြစ်ပါတယ်။",
         reversed:
-          "Tie up one remaining loose end from the past so you can enjoy full harmony in the present.",
+          "အတိတ်က မပြီးပြတ်သေးတဲ့ ကိစ္စလေးတစ်ခုကို အပြီးသတ်ရှင်းလင်းလိုက်ရင် လက်ရှိအချစ်ရေး အပြည့်အဝ သာယာပါမယ်။",
       },
       education: {
         upright:
-          "Graduation, distinction, international study, or full mastery of a major chapter is beautifully supported.",
+          "ဘွဲ့ရရှိခြင်း၊ ဂုဏ်ထူးထွက်ခြင်း၊ နိုင်ငံတကာပညာသင်ကြားခွင့် သို့မဟုတ် အရေးကြီးအဆင့်တစ်ခု ပြီးမြောက်အောင်မြင်ခြင်းကို ညွှန်ပြနေပါတယ်။",
         reversed:
-          "You are nearly at the finish line—complete the final details thoroughly to claim the full reward.",
+          "ပန်းတိုင်နဲ့ အလွန်နီးနေပါပြီ။ နောက်ဆုံးကျန်နေတဲ့ အသေးစိတ်အပိုင်းလေးကို စိတ်ရှည်ရှည် လက်စသတ်လိုက်ပါ။",
       },
       business: {
         upright:
-          "Major goal achieved, cross-border reach, and scalable mastery. Celebrate this milestone before setting the next horizon.",
+          "ရည်မှန်းချက်ကြီး အောင်မြင်ပြီးမြောက်ခြင်း၊ နယ်ပယ်ကျယ်ပြန့်လာခြင်းနှင့် နိုင်ငံတကာချိတ်ဆက်မှုများ အားကောင်းလာပါမယ်။",
         reversed:
-          "Close out lingering operational details so your project can launch cleanly at full strength.",
+          "လုပ်ငန်းအသစ် မစတင်ခင် လက်ကျန်အသေးစိတ်အလုပ်တွေကို သေချာလက်စသတ်လိုက်ပါ။",
       },
     },
   },
@@ -815,7 +815,6 @@ export function buildTarotReading(params: {
   const { seekerName, category, question, selectedDeckIndices } = params;
   const meta = CATEGORY_META[category];
 
-  // Create a deterministic-yet-fresh shuffle based on question + timestamp seed
   const seed = hashString(`${seekerName}:${category}:${question}:${Date.now()}`);
   const pool = [...MAJOR_ARCANA];
   let rng = seed || 1337;
@@ -831,7 +830,7 @@ export function buildTarotReading(params: {
 
   const chosenCards = selectedDeckIndices.slice(0, 3).map((deckSlot, idx) => {
     const card = pool[(deckSlot + idx * 3) % pool.length];
-    const upright = nextRand() > 0.24; // ~76% upright, ~24% reversed for balanced nuance
+    const upright = nextRand() > 0.24;
     return {
       id: card.id,
       numeral: card.numeral,
@@ -852,34 +851,34 @@ export function buildTarotReading(params: {
   const uprightCount = chosenCards.filter((c) => c.upright).length;
   const energyTone =
     uprightCount === 3
-      ? "unusually clear and forward-moving"
+      ? "အလွန်ရှင်းလင်းပြီး ရှေ့သို့ တိုးတက်အားကောင်းနေပါတယ်"
       : uprightCount === 2
-        ? "favorable with one key area asking for mindful adjustment"
-        : "deeply reflective, inviting you to pause and realign before acting";
+        ? "ကောင်းမွန်အားကောင်းနေပြီး အချက်တစ်ခုကိုသာ သတိပြုပြင်ဆင်ရန် ညွှန်ပြနေပါတယ်"
+        : "နက်နက်နဲနဲ ပြန်လည်သုံးသပ်ပြီး စိတ်အေးအေးထား၍ ပြန်ညှိယူရန် အကြံပြုနေပါတယ်";
 
-  const firstName = seekerName.trim().split(/\s+/)[0] || "Seeker";
+  const firstName = seekerName.trim() || "မိတ်ဆွေ";
 
   const synthesis =
-    `${firstName}, regarding your ${meta.label.toLowerCase()} question, your three-card spread is ${energyTone}. ` +
-    `${c1.name}${c1.upright ? "" : " (Reversed)"} anchors ${c1.position.toLowerCase()} with ${c1.keywords[0].toLowerCase()}, ` +
-    `while ${c2.name}${c2.upright ? "" : " (Reversed)"} highlights ${c2.position.toLowerCase()} through ${c2.keywords[0].toLowerCase()}. ` +
-    `Together they flow toward ${c3.name}${c3.upright ? "" : " (Reversed)"} as your ${c3.position.toLowerCase()}, signaling that ${c3.keywords[0].toLowerCase()} and ${c3.keywords[1].toLowerCase()} will shape the weeks ahead.`;
+    `${firstName} ၏ ${meta.label} မေးခွန်းအတွက် ကျလာသော ကတ် ၃ ကတ်၏ စုပေါင်းစွမ်းအင်သည် ${energyTone}။ ` +
+    `${c1.position} နေရာတွင် ${c1.name}${c1.upright ? "" : " (အပြောင်းပြန်)"} ကျလာပြီး "${c1.keywords[0]}" ကို အခြေခံပြနေကာ၊ ` +
+    `${c2.position} နေရာတွင် ${c2.name}${c2.upright ? "" : " (အပြောင်းပြန်)"} က "${c2.keywords[0]}" ကို မီးမောင်းထိုးပြနေပါတယ်။ ` +
+    `ထိုစွမ်းအင်နှစ်ခု ပေါင်းစပ်၍ ${c3.position} အတွက် ${c3.name}${c3.upright ? "" : " (အပြောင်းပြန်)"} သို့ ဦးတည်နေသောကြောင့် လာမည့်ရက်သတ္တပတ်များတွင် "${c3.keywords[0]}" နှင့် "${c3.keywords[1]}" တို့က အဓိကအဆုံးအဖြတ် ပေးပါလိမ့်မယ်။`;
 
   const categoryActions: Record<ReadingCategory, string[]> = {
     love: [
-      `Honor the energy of ${c1.name}: express one clear, honest feeling without expecting perfection.`,
-      `Navigate ${c2.position.toLowerCase()} (${c2.name}) by noticing consistent actions over fleeting words this week.`,
-      `Invite the promise of ${c3.name} by creating unhurried space for warmth, boundaries, and mutual respect.`,
+      `${c1.name} ၏ စွမ်းအင်အတိုင်း ကိုယ့်စိတ်ထဲက စစ်မှန်သော ခံစားချက်တစ်ခုကို ရိုးသားနွေးထွေးစွာ ဖွင့်ပြောပါ။`,
+      `${c2.position} (${c2.name}) အတွက် စကားလုံးထက် တစ်ဖက်သူ၏ နေ့စဉ်လက်တွေ့ ဂရုစိုက်မှုကို အေးဆေးစွာ သတိပြုကြည့်ပါ။`,
+      `${c3.name} ၏ ရလဒ်ကောင်းကို ဖိတ်ခေါ်ရန် ကိုယ့်ကိုယ်ကိုယ် တန်ဖိုးထားခြင်းနှင့် အပြန်အလှန် လေးစားမှုကို ဦးစားပေးပါ။`,
     ],
     education: [
-      `Build on ${c1.name} by turning your strongest topic into a repeatable daily 45-minute deep-focus block.`,
-      `Address ${c2.position.toLowerCase()} (${c2.name}) by reviewing one weak area or rubric requirement before moving on.`,
-      `Step into ${c3.name} by scheduling a timed mock practice or mentor check-in within the next 7 days.`,
+      `${c1.name} ကို အခြေခံပြီး နေ့စဉ် ၄၅ မိနစ်တိတိ အာရုံမပျံ့ဘဲ လေ့လာမည့် အချိန်ပိုင်းတစ်ခု သတ်မှတ်ပါ။`,
+      `${c2.position} (${c2.name}) ကို ကျော်ဖြတ်ရန် အားနည်းနေသေးတဲ့ ခေါင်းစဉ်တစ်ခု သို့မဟုတ် စာမေးပွဲစည်းကမ်းချက်ကို ပြန်စစ်ပါ။`,
+      `${c3.name} အောင်မြင်မှုအတွက် လာမည့် ၇ ရက်အတွင်း အချိန်ကိုက် အစမ်းဖြေခြင်း သို့မဟုတ် ဆရာနှင့် တိုင်ပင်ခြင်း ပြုလုပ်ပါ။`,
     ],
     business: [
-      `Leverage ${c1.name} by doubling down on the single offer or skill that already earns the strongest trust.`,
-      `Respond to ${c2.position.toLowerCase()} (${c2.name}) by auditing numbers, timelines, or partner roles in writing.`,
-      `Capture the upside of ${c3.name} with one decisive outreach, launch, or pricing refinement this week.`,
+      `${c1.name} ၏ အားသာချက်အတိုင်း ဖောက်သည်အယုံကြည်ဆုံး ထုတ်ကုန် သို့မဟုတ် ဝန်ဆောင်မှုတစ်ခုကို ပိုမိုအားစိုက်ပါ။`,
+      `${c2.position} (${c2.name}) အတွက် ငွေစာရင်း၊ အချိန်ဇယားနှင့် မိတ်ဖက်တာဝန်ခွဲဝေမှုများကို စာဖြင့် ရှင်းရှင်းလင်းလင်း မှတ်တမ်းတင်ပါ။`,
+      `${c3.name} ၏ အခွင့်အလမ်းကို ဖမ်းဆုပ်ရန် ယခုအပတ်အတွင်း အရေးကြီးသော ဖောက်သည်ချိတ်ဆက်မှု သို့မဟုတ် ဈေးနှုန်းပြန်လည်သုံးသပ်မှုတစ်ခု လုပ်ဆောင်ပါ။`,
     ],
   };
 

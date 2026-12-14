@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
+import { Cormorant_Garamond, Noto_Sans_Myanmar, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -16,10 +16,17 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
+const notoMyanmar = Noto_Sans_Myanmar({
+  subsets: ["myanmar"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-myanmar",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Arcana MM — Modern Tarot Readings | Love, Education & Business",
+  title: "Arcana MM — ခေတ်မီ တားရော့ဗေဒင် | အချစ်ရေး၊ ပညာရေးနှင့် စီးပွားရေး",
   description:
-    "Ask your question about Love, Education, or Business and receive a personalized 3-card Tarot reading for 10,000 MMK with KBZPay, WavePay & AYA Pay.",
+    "အချစ်ရေး၊ ပညာရေးနှင့် စီးပွားရေး မေးခွန်းများအတွက် ၁၀,၀၀၀ ကျပ်ဖြင့် ကိုယ်ပိုင် တားရော့ ၃ ကတ် ဟောစာတမ်းကို KBZPay၊ WavePay နှင့် AYA Pay ဖြင့် ချက်ချင်း ကြည့်ရှုလိုက်ပါ။",
 };
 
 export default function RootLayout({
@@ -28,8 +35,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${jakarta.variable} dark`}>
-      <body className="font-sans antialiased text-[#f7f3ea] selection:bg-[#e2c285]/30 selection:text-[#f8ecd2]">
+    <html
+      lang="my"
+      className={`${cormorant.variable} ${jakarta.variable} ${notoMyanmar.variable} dark`}
+    >
+      <body className="font-sans antialiased text-[#f7f3ea] selection:bg-[#e2c285]/30 selection:text-[#f8ecd2] leading-relaxed">
         {children}
       </body>
     </html>

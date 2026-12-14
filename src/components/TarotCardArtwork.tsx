@@ -155,11 +155,8 @@ export function TarotCardBack({
           : "border-[#e2c285]/25 hover:border-[#e2c285]/65 hover:-translate-y-1.5"
       } bg-gradient-to-b from-[#171a2d] via-[#0e101c] to-[#16192c]`}
     >
-      {/* Inner double frame */}
       <div className="absolute inset-2 rounded-xl border border-[#e2c285]/25 pointer-events-none" />
       <div className="absolute inset-3.5 rounded-lg border border-[#e2c285]/12 pointer-events-none" />
-
-      {/* Center geometric emblem */}
       <div className="relative z-10 flex flex-col items-center justify-center h-full px-2">
         <svg
           viewBox="0 0 120 180"
@@ -175,14 +172,13 @@ export function TarotCardBack({
           <circle cx="60" cy="160" r="2.5" fill="currentColor" />
         </svg>
         {!compact && (
-          <span className="mt-2 text-[10px] tracking-[0.26em] uppercase text-[#e2c285]/70">
-            Arcana
+          <span className="mt-2 text-[10px] tracking-[0.2em] text-[#e2c285]/70">
+            တားရော့
           </span>
         )}
       </div>
-
       {badge && (
-        <div className="absolute top-2.5 right-2.5 z-20 px-2 py-0.5 rounded-full bg-[#e2c285] text-[#090a10] text-[10px] font-bold tracking-wider uppercase shadow">
+        <div className="absolute top-2.5 right-2.5 z-20 px-2 py-0.5 rounded-full bg-[#e2c285] text-[#090a10] text-[10px] font-bold shadow">
           {badge}
         </div>
       )}
@@ -201,16 +197,17 @@ export function TarotFlipCard({
   onFlip: () => void;
   index: number;
 }) {
+  const myanmarIndex = ["၁", "၂", "၃"][index] ?? String(index + 1);
   return (
     <div className="flex flex-col items-center">
-      <div className="mb-3 flex items-center gap-2">
-        <span className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#e2c285]/80">
-          0{index + 1} · {card.position}
+      <div className="mb-3 flex items-center gap-2 text-center">
+        <span className="text-xs font-semibold text-[#e2c285]/90">
+          ကတ် ({myanmarIndex}) · {card.position}
         </span>
       </div>
 
       <div
-        className="tarot-perspective w-full max-w-[260px] aspect-[2/3.2] cursor-pointer"
+        className="tarot-perspective w-full max-w-[265px] aspect-[2/3.25] cursor-pointer"
         onClick={onFlip}
         role="button"
         tabIndex={0}
@@ -220,10 +217,9 @@ export function TarotFlipCard({
             onFlip();
           }
         }}
-        aria-label={flipped ? `${card.name} card revealed` : `Reveal ${card.position} card`}
+        aria-label={flipped ? `${card.name} ကတ်ဖွင့်ပြီး` : `${card.position} ကတ်လှန်ကြည့်ရန်`}
       >
         <div className={`tarot-card-inner ${flipped ? "is-flipped" : ""}`}>
-          {/* Back */}
           <div className="tarot-card-face">
             <div className="relative w-full h-full rounded-2xl border border-[#e2c285]/35 bg-gradient-to-b from-[#171a2d] via-[#0e101c] to-[#16192c] shadow-2xl overflow-hidden flex flex-col items-center justify-center p-4">
               <div className="absolute inset-2.5 rounded-xl border border-[#e2c285]/25" />
@@ -239,19 +235,18 @@ export function TarotFlipCard({
                 <circle cx="60" cy="90" r="22" strokeDasharray="3 3" strokeOpacity="0.6" />
                 <path d="M60 28L68 82L106 90L68 98L60 152L52 98L14 90L52 82L60 28Z" />
               </svg>
-              <span className="mt-3 text-[11px] tracking-[0.22em] uppercase text-[#e2c285]">
-                Tap to Reveal
+              <span className="mt-3 text-xs font-medium text-[#e2c285]">
+                လှန်ကြည့်ရန် နှိပ်ပါ
               </span>
             </div>
           </div>
 
-          {/* Front */}
           <div className="tarot-card-face tarot-card-front">
             <div className="relative w-full h-full rounded-2xl border border-[#e2c285]/55 bg-gradient-to-b from-[#1d1f33] via-[#111322] to-[#0b0d17] shadow-[0_18px_50px_rgba(0,0,0,0.65)] overflow-hidden flex flex-col justify-between p-5">
               <div className="absolute inset-2 rounded-xl border border-[#e2c285]/25 pointer-events-none" />
 
-              <div className="relative z-10 flex items-center justify-between text-[11px] tracking-[0.2em] uppercase text-[#e2c285]/90">
-                <span>{card.numeral}</span>
+              <div className="relative z-10 flex items-center justify-between text-xs text-[#e2c285]/90">
+                <span className="font-mono">{card.numeral}</span>
                 <span>{card.element}</span>
               </div>
 
@@ -267,18 +262,18 @@ export function TarotFlipCard({
 
               <div className="relative z-10 text-center">
                 <span
-                  className={`inline-block mb-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wider uppercase ${
+                  className={`inline-block mb-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
                     card.upright
                       ? "bg-[#e2c285]/15 text-[#f3dfb6] border border-[#e2c285]/30"
                       : "bg-amber-500/15 text-amber-200 border border-amber-400/30"
                   }`}
                 >
-                  {card.upright ? "Upright" : "Reversed"}
+                  {card.upright ? "အတည့်" : "အပြောင်းပြန်"}
                 </span>
-                <h3 className="font-serif text-2xl font-semibold text-[#f7f3ea] leading-tight">
+                <h3 className="font-serif text-lg font-semibold text-[#f7f3ea] leading-snug">
                   {card.name}
                 </h3>
-                <p className="text-[11px] text-[#e2c285]/75 tracking-wide mt-0.5">
+                <p className="text-[11px] text-[#e2c285]/75 mt-0.5 leading-snug">
                   {card.archetype}
                 </p>
               </div>
