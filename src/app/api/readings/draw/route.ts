@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { supabase, type TarotReadingRecord } from "@/lib/supabase";
 import { buildSpreadReading, getExpectedCardCount } from "@/lib/spreads";
+import { generateAiBurmeseReading } from "@/lib/ai-tarot";
+
+export const maxDuration = 30;
 
 export async function POST(request: Request) {
   try {
@@ -53,6 +56,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ reading: existing });
     }
 
+    // 1. Draw authentic 78-card Rider-Waite-Smith spread (also serves as instant fallback)
     const generated = buildSpreadReading({
       seekerName: existing.seeker_name,
       category: existing.category,
@@ -60,12 +64,30 @@ export async function POST(request: Request) {
       selectedDeckIndices: body.selectedSlots,
     });
 
+    // 2. Enhance with Gemini AI personalized Burmese synthesis for the seeker's exact question
+    const aiResult = await generateAiBurmeseReading({
+      seekerName: existing.seeker_name,
+      category: existing.category,
+      question: existing.question,
+      cards: generated.cards,
+    });
+
+    const finalCards = aiResult
+      ? generated.cards.map((card, idx) => ({
+          ...card,
+          meaning: aiResult.cardMeanings[idx] || card.meaning,
+        }))
+      : generated.cards;
+
+    const finalSynthesis = aiResult?.synthesis || generated.synthesis;
+    const finalActionSteps = aiResult?.actionSteps || generated.actionSteps;
+
     const { data: updated, error: updateError } = await supabase
       .from("tarot_readings")
       .update({
-        cards_drawn: generated.cards,
-        synthesis: generated.synthesis,
-        action_steps: generated.actionSteps,
+        cards_drawn: finalCards,
+        synthesis: finalSynthesis,
+        action_steps: finalActionSteps,
       })
       .eq("id", existing.id)
       .select("*")
@@ -78,7 +100,10 @@ export async function POST(request: Request) {
       );
     }
 
-    return NextResponse.json({ reading: updated });
+    return NextResponse.json({
+      reading: updated,
+      aiEnhanced: Boolean(aiResult),
+    });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Server error" },
