@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -10,37 +10,43 @@ import {
   CheckCircle2,
   Clock,
   Copy,
+  CreditCard,
+  ExternalLink,
   Heart,
   RefreshCw,
   Search,
+  Send,
   Shield,
-  ShoppingBag,
   Sparkles,
   Star,
+  XCircle,
 } from "lucide-react";
 import {
-  isSupabaseConfigured,
   supabase,
+  type PaymentMethod,
   type ReadingCategory,
   type TarotReadingRecord,
 } from "@/lib/supabase";
+import { CATEGORY_META, FULL_TAROT_DECK, generateReadingCode } from "@/lib/tarot-deck";
 import {
-  buildTarotReading,
-  CATEGORY_META,
-  generateReadingCode,
+  getExpectedCardCount,
   SPREAD_META,
   type SpreadType,
-} from "@/lib/tarot-deck";
+} from "@/lib/spreads";
 import {
-  GoldCoinIcon,
+  MotifGlyph,
   SpreadBannerIllustration,
   TarotCardBack,
   TarotFlipCard,
 } from "./TarotCardArtwork";
-import { PaymentPanel, type PaymentFormState } from "./PaymentPanel";
+import {
+  PAYMENT_ACCOUNTS,
+  PaymentPanel,
+  type PaymentFormState,
+} from "./PaymentPanel";
 
-type AppTab = "menu" | "reading" | "result" | "shop";
-type ReadingStep = "question" | "draw" | "payment";
+type AppTab = "menu" | "reading" | "result" | "payinfo";
+type ReadingStep = "question" | "payment" | "waiting" | "draw";
 
 const CATEGORY_ICONS: Record<ReadingCategory, React.ReactNode> = {
   love: <Heart className="w-4 h-4 text-rose-300" />,
@@ -48,50 +54,11 @@ const CATEGORY_ICONS: Record<ReadingCategory, React.ReactNode> = {
   business: <Briefcase className="w-4 h-4 text-emerald-300" />,
 };
 
-const COIN_PACKS = [
-  {
-    id: "starter",
-    coins: 5,
-    price: "၁၀,၀၀၀ ကျပ်",
-    tag: "လူကြိုက်များ",
-    desc: "သုံးကတ် ဟောစာတမ်း ၁ ကြိမ် (သို့) တစ်ကတ် ၂ ကြိမ်",
-  },
-  {
-    id: "mystic",
-    coins: 12,
-    price: "၂၀,၀၀၀ ကျပ်",
-    tag: "တန်ဖိုးအရှိဆုံး",
-    desc: "သုံးကတ် ၂ ကြိမ် + တစ်ကတ် ၁ ကြိမ် ကြည့်ရှုနိုင်သည်",
-  },
-  {
-    id: "oracle",
-    coins: 30,
-    price: "၄၅,၀၀၀ ကျပ်",
-    tag: "VIP",
-    desc: "တစ်လလုံး စိတ်ကြိုက် တားရော့မေးမြန်းနိုင်ရန်",
-  },
-];
-
 function TarotCardsNavIcon({ className = "w-5 h-5" }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
-      <rect
-        x="4"
-        y="4.5"
-        width="10"
-        height="14.5"
-        rx="2"
-        transform="rotate(-12 9 11.75)"
-        fillOpacity="0.65"
-      />
-      <rect
-        x="9.5"
-        y="4.5"
-        width="10.5"
-        height="15"
-        rx="2.2"
-        transform="rotate(8 14.75 12)"
-      />
+      <rect x="4" y="4.5" width="10" height="14.5" rx="2" transform="rotate(-12 9 11.75)" fillOpacity="0.65" />
+      <rect x="9.5" y="4.5" width="10.5" height="15" rx="2.2" transform="rotate(8 14.75 12)" />
       <circle cx="14.7" cy="12" r="2.1" fill="#432b56" />
     </svg>
   );
@@ -101,74 +68,265 @@ function ResultNavIcon({ className = "w-5 h-5" }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
       <circle cx="12" cy="12" r="8.5" />
-      <path
-        d="M12 7.6L13.4 10.6L16.4 12L13.4 13.4L12 16.4L10.6 13.4L7.6 12L10.6 10.6L12 7.6Z"
-        fill="#432b56"
-      />
+      <path d="M12 7.6L13.4 10.6L16.4 12L13.4 13.4L12 16.4L10.6 13.4L7.6 12L10.6 10.6L12 7.6Z" fill="#432b56" />
     </svg>
   );
 }
 
 export function TarotExperience() {
   const [activeTab, setActiveTab] = useState<AppTab>("menu");
-  const [coins, setCoins] = useState<number>(12);
   const [spread, setSpread] = useState<SpreadType>("three_card");
-
   const [step, setStep] = useState<ReadingStep>("question");
+
   const [category, setCategory] = useState<ReadingCategory>("love");
   const [seekerName, setSeekerName] = useState("");
   const [contactInfo, setContactInfo] = useState("");
   const [question, setQuestion] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
 
-  const [deckOrder, setDeckOrder] = useState<number[]>(() =>
-    Array.from({ length: 12 }, (_, i) => i)
-  );
-  const [selectedSlots, setSelectedSlots] = useState<number[]>([]);
-  const [shuffling, setShuffling] = useState(false);
-
   const [payment, setPayment] = useState<PaymentFormState>({
     paymentMethod: "KBZPay",
     transactionRef: "",
     receiptFile: null,
   });
+
+  // Free Daily 1-Card Pull (Labyrinthos / Sanctuary style freemium hook from full 78-card RWS deck)
+  const [dailyRevealed, setDailyRevealed] = useState(false);
+  const dailyCard = useMemo(() => {
+    const today = new Date().toISOString().slice(0, 10);
+    let h = 0;
+    for (let i = 0; i < today.length; i++) {
+      h = (h * 31 + today.charCodeAt(i)) >>> 0;
+    }
+    return FULL_TAROT_DECK[h % FULL_TAROT_DECK.length];
+  }, []);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [telegramStatus, setTelegramStatus] = useState<"idle" | "sent" | "pending_setup">("idle");
+
+  const [pendingReading, setPendingReading] = useState<TarotReadingRecord | null>(null);
+  const [checkingStatus, setCheckingStatus] = useState(false);
+
+  const [deckOrder, setDeckOrder] = useState<number[]>(() =>
+    Array.from({ length: 12 }, (_, i) => i)
+  );
+  const [selectedSlots, setSelectedSlots] = useState<number[]>([]);
+  const [shuffling, setShuffling] = useState(false);
+  const [drawing, setDrawing] = useState(false);
+  const [drawError, setDrawError] = useState<string | null>(null);
 
   const [activeReading, setActiveReading] = useState<TarotReadingRecord | null>(null);
   const [flippedIndices, setFlippedIndices] = useState<boolean[]>([false, false, false]);
   const [copiedCode, setCopiedCode] = useState(false);
+  const [copiedPhone, setCopiedPhone] = useState<string | null>(null);
 
   const [showLookupForm, setShowLookupForm] = useState(false);
   const [lookupCode, setLookupCode] = useState("");
   const [lookupLoading, setLookupLoading] = useState(false);
   const [lookupError, setLookupError] = useState<string | null>(null);
 
-  const [shopNotice, setShopNotice] = useState<string | null>(null);
-
   const spreadMeta = SPREAD_META[spread];
   const categoryMeta = CATEGORY_META[category];
+
+  const expectedCardCount = useMemo(() => {
+    if (pendingReading) return getExpectedCardCount(pendingReading.amount_mmk);
+    return spreadMeta.cardCount;
+  }, [pendingReading, spreadMeta.cardCount]);
 
   const headerTitle = useMemo(() => {
     switch (activeTab) {
       case "menu":
-        return "Arcana MM";
+        return "မေးကြည့်";
       case "reading":
-        return `${spreadMeta.title} ဟောစာတမ်း`;
+        return `${spreadMeta.title} · ${spreadMeta.priceLabel}`;
       case "result":
         return "ဟောစာတမ်း ရလဒ်";
-      case "shop":
-        return "ဒင်္ဂါးဆိုင်";
+      case "payinfo":
+        return "ငွေလွှဲ & လမ်းညွှန်";
     }
-  }, [activeTab, spreadMeta.title]);
+  }, [activeTab, spreadMeta.priceLabel, spreadMeta.title]);
 
   const startSpread = (chosen: SpreadType) => {
     setSpread(chosen);
     setSelectedSlots([]);
+    setPendingReading(null);
     setStep("question");
     setFormError(null);
     setSubmitError(null);
+    setDrawError(null);
+    setTelegramStatus("idle");
     setActiveTab("reading");
+  };
+
+  // Poll Supabase every 3s while on waiting screen so Telegram Approve unlocks automatically
+  const checkVerificationStatus = useCallback(
+    async (readingId: string, showSpinner = false) => {
+      if (showSpinner) setCheckingStatus(true);
+      try {
+        const { data } = await supabase
+          .from("tarot_readings")
+          .select("*")
+          .eq("id", readingId)
+          .maybeSingle();
+
+        if (data) {
+          const updated = data as TarotReadingRecord;
+          setPendingReading(updated);
+          if (updated.payment_status === "verified") {
+            const needed = getExpectedCardCount(updated.amount_mmk);
+            if (Array.isArray(updated.cards_drawn) && updated.cards_drawn.length >= needed) {
+              setActiveReading(updated);
+              setFlippedIndices(updated.cards_drawn.map(() => true));
+              setActiveTab("result");
+            } else {
+              setSelectedSlots([]);
+              setStep("draw");
+            }
+          }
+        }
+      } finally {
+        if (showSpinner) setCheckingStatus(false);
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    if (activeTab !== "reading" || step !== "waiting" || !pendingReading) return;
+    if (pendingReading.payment_status !== "pending_verification") return;
+
+    const readingId = pendingReading.id;
+    const timer = setInterval(() => {
+      checkVerificationStatus(readingId, false);
+    }, 3000);
+
+    const channel = supabase
+      .channel(`reading-status-${readingId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "tarot_readings",
+          filter: `id=eq.${readingId}`,
+        },
+        (payload) => {
+          const updated = payload.new as TarotReadingRecord;
+          setPendingReading(updated);
+          if (updated.payment_status === "verified") {
+            setSelectedSlots([]);
+            setStep("draw");
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      clearInterval(timer);
+      supabase.removeChannel(channel);
+    };
+  }, [activeTab, step, pendingReading, checkVerificationStatus]);
+
+  const handleProceedToPayment = () => {
+    if (!seekerName.trim()) {
+      setFormError("ကျေးဇူးပြု၍ သင့်အမည်ကို ထည့်သွင်းပေးပါ။");
+      return;
+    }
+    if (question.trim().length < 5) {
+      setFormError("သင်သိလိုသော မေးခွန်းကို အနည်းငယ် ပြည့်ပြည့်စုံစုံ ရေးပေးပါ။");
+      return;
+    }
+    setFormError(null);
+    setSubmitError(null);
+    setStep("payment");
+  };
+
+  const handleSubmitPayment = async () => {
+    if (payment.transactionRef.trim().length < 4 && !payment.receiptFile) {
+      setSubmitError(
+        "ကျေးဇူးပြု၍ ငွေလွှဲအမှတ်စဉ် (နောက်ဆုံး ၆ လုံး) ထည့်ပါ သို့မဟုတ် ငွေလွှဲပြေစာပုံ တင်ပေးပါ။"
+      );
+      return;
+    }
+
+    setSubmitting(true);
+    setSubmitError(null);
+
+    try {
+      const readingCode = generateReadingCode();
+      let receiptUrl: string | null = null;
+
+      if (payment.receiptFile) {
+        const ext = payment.receiptFile.name.split(".").pop()?.toLowerCase() || "jpg";
+        const filePath = `${readingCode.toLowerCase()}-${Date.now()}.${ext}`;
+        const { error: uploadError } = await supabase.storage
+          .from("tarot-receipts")
+          .upload(filePath, payment.receiptFile, {
+            cacheControl: "3600",
+            upsert: false,
+          });
+
+        if (uploadError) {
+          throw new Error(`ပြေစာပုံတင်ရာတွင် အမှားဖြစ်ပွားပါသည်: ${uploadError.message}`);
+        }
+
+        const { data: urlData } = supabase.storage
+          .from("tarot-receipts")
+          .getPublicUrl(filePath);
+        receiptUrl = urlData.publicUrl;
+      }
+
+      const payload = {
+        reading_code: readingCode,
+        seeker_name: seekerName.trim(),
+        contact_info: contactInfo.trim() || null,
+        category,
+        question: question.trim(),
+        amount_mmk: spreadMeta.amountMmk,
+        payment_method: payment.paymentMethod,
+        transaction_ref: payment.transactionRef.trim() || null,
+        receipt_url: receiptUrl,
+        payment_status: "pending_verification" as const,
+        cards_drawn: [],
+        synthesis: "",
+        action_steps: [],
+      };
+
+      const { data, error } = await supabase
+        .from("tarot_readings")
+        .insert(payload)
+        .select("*")
+        .single();
+
+      if (error || !data) {
+        throw new Error(error?.message || "ငွေပေးချေမှု သိမ်းဆည်း၍ မရပါ။");
+      }
+
+      const created = data as TarotReadingRecord;
+      setPendingReading(created);
+      setStep("waiting");
+
+      // Notify Admin via Telegram Bot (@MayKyibot)
+      try {
+        const notifyRes = await fetch("/api/telegram/notify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ readingId: created.id }),
+        });
+        const notifyJson = (await notifyRes.json()) as { sent?: boolean };
+        setTelegramStatus(notifyJson.sent ? "sent" : "pending_setup");
+      } catch {
+        setTelegramStatus("pending_setup");
+      }
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : "ငွေပေးချေမှု ပေးပို့ရာတွင် အမှားအယွင်း ဖြစ်ပွားပါသည်။ ထပ်မံကြိုးစားကြည့်ပါ။"
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleShuffle = () => {
@@ -192,195 +350,38 @@ export function TarotExperience() {
       setSelectedSlots(selectedSlots.filter((s) => s !== slot));
       return;
     }
-    if (selectedSlots.length >= spreadMeta.cardCount) return;
+    if (selectedSlots.length >= expectedCardCount) return;
     setSelectedSlots([...selectedSlots, slot]);
   };
 
-  const handleProceedToDraw = () => {
-    if (!seekerName.trim()) {
-      setFormError("ကျေးဇူးပြု၍ သင့်အမည်ကို ထည့်သွင်းပေးပါ။");
-      return;
-    }
-    if (question.trim().length < 5) {
-      setFormError("ကတ်မရွေးမီ သင်သိလိုသော မေးခွန်းကို အနည်းငယ် ပြည့်ပြည့်စုံစုံ ရေးပေးပါ။");
-      return;
-    }
-    setFormError(null);
-    setSelectedSlots([]);
-    setStep("draw");
-  };
+  const handleConfirmDraw = async () => {
+    if (!pendingReading || selectedSlots.length !== expectedCardCount) return;
 
-  const handleUnlockWithCoins = async () => {
-    if (coins < spreadMeta.coins) {
-      setSubmitError("ဒင်္ဂါးလက်ကျန် မလုံလောက်ပါ။ ဒင်္ဂါးဆိုင်တွင် ဖြည့်သွင်းပါ သို့မဟုတ် Wallet ဖြင့် ငွေချေပါ။");
-      return;
-    }
-
-    setSubmitting(true);
-    setSubmitError(null);
-
+    setDrawing(true);
+    setDrawError(null);
     try {
-      const readingCode = generateReadingCode();
-      const generated = buildTarotReading({
-        seekerName: seekerName.trim(),
-        category,
-        question: question.trim(),
-        selectedDeckIndices: selectedSlots,
+      const res = await fetch("/api/readings/draw", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          readingId: pendingReading.id,
+          selectedSlots,
+        }),
       });
-
-      const nowIso = new Date().toISOString();
-      const localRecord: TarotReadingRecord = {
-        id: readingCode,
-        reading_code: readingCode,
-        seeker_name: seekerName.trim(),
-        contact_info: contactInfo.trim() || null,
-        category,
-        question: question.trim(),
-        amount_mmk: spreadMeta.amountMmk,
-        payment_method: "KBZPay",
-        transaction_ref: `COINS-${spreadMeta.coins}`,
-        receipt_url: null,
-        payment_status: "verified",
-        cards_drawn: generated.cards,
-        synthesis: generated.synthesis,
-        action_steps: generated.actionSteps,
-        admin_note: null,
-        created_at: nowIso,
-        updated_at: nowIso,
-      };
-
-      if (isSupabaseConfigured) {
-        const { data } = await supabase
-          .from("tarot_readings")
-          .insert({
-            reading_code: readingCode,
-            seeker_name: localRecord.seeker_name,
-            contact_info: localRecord.contact_info,
-            category: localRecord.category,
-            question: localRecord.question,
-            amount_mmk: localRecord.amount_mmk,
-            payment_method: localRecord.payment_method,
-            transaction_ref: localRecord.transaction_ref,
-            receipt_url: null,
-            payment_status: "verified",
-            cards_drawn: localRecord.cards_drawn,
-            synthesis: localRecord.synthesis,
-            action_steps: localRecord.action_steps,
-          })
-          .select("*")
-          .single();
-
-        setActiveReading((data as TarotReadingRecord) || localRecord);
-      } else {
-        setActiveReading(localRecord);
+      const json = (await res.json()) as { reading?: TarotReadingRecord; error?: string };
+      if (!res.ok || !json.reading) {
+        throw new Error(json.error || "ကတ်ဖွင့်ရာတွင် အမှားဖြစ်ပွားပါသည်။");
       }
 
-      setCoins((c) => Math.max(0, c - spreadMeta.coins));
-      setFlippedIndices(generated.cards.map(() => false));
+      setActiveReading(json.reading);
+      setPendingReading(null);
+      setFlippedIndices(json.reading.cards_drawn.map(() => false));
       setShowLookupForm(false);
       setActiveTab("result");
     } catch (err) {
-      setSubmitError(
-        err instanceof Error
-          ? err.message
-          : "ဟောစာတမ်း ဖွင့်ရာတွင် အမှားဖြစ်ပွားပါသည်။ ထပ်မံကြိုးစားကြည့်ပါ။"
-      );
+      setDrawError(err instanceof Error ? err.message : "ကတ်ဖွင့်ရာတွင် အမှားဖြစ်ပွားပါသည်။");
     } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleSubmitWalletReading = async () => {
-    if (payment.transactionRef.trim().length < 4 && !payment.receiptFile) {
-      setSubmitError(
-        "ကျေးဇူးပြု၍ ငွေလွှဲအမှတ်စဉ် (နောက်ဆုံး ၆ လုံး) ထည့်ပါ သို့မဟုတ် ငွေလွှဲပြေစာပုံ တင်ပေးပါ။"
-      );
-      return;
-    }
-
-    setSubmitting(true);
-    setSubmitError(null);
-
-    try {
-      const readingCode = generateReadingCode();
-      let receiptUrl: string | null = null;
-
-      if (payment.receiptFile && isSupabaseConfigured) {
-        const ext = payment.receiptFile.name.split(".").pop()?.toLowerCase() || "jpg";
-        const filePath = `${readingCode.toLowerCase()}-${Date.now()}.${ext}`;
-        const { error: uploadError } = await supabase.storage
-          .from("tarot-receipts")
-          .upload(filePath, payment.receiptFile, {
-            cacheControl: "3600",
-            upsert: false,
-          });
-
-        if (uploadError) {
-          throw new Error(`ပြေစာပုံတင်ရာတွင် အမှားဖြစ်ပွားပါသည်: ${uploadError.message}`);
-        }
-
-        const { data: urlData } = supabase.storage
-          .from("tarot-receipts")
-          .getPublicUrl(filePath);
-        receiptUrl = urlData.publicUrl;
-      }
-
-      const generated = buildTarotReading({
-        seekerName: seekerName.trim(),
-        category,
-        question: question.trim(),
-        selectedDeckIndices: selectedSlots,
-      });
-
-      const payload = {
-        reading_code: readingCode,
-        seeker_name: seekerName.trim(),
-        contact_info: contactInfo.trim() || null,
-        category,
-        question: question.trim(),
-        amount_mmk: spreadMeta.amountMmk,
-        payment_method: payment.paymentMethod,
-        transaction_ref: payment.transactionRef.trim() || null,
-        receipt_url: receiptUrl,
-        payment_status: "pending_verification" as const,
-        cards_drawn: generated.cards,
-        synthesis: generated.synthesis,
-        action_steps: generated.actionSteps,
-      };
-
-      if (isSupabaseConfigured) {
-        const { data, error } = await supabase
-          .from("tarot_readings")
-          .insert(payload)
-          .select("*")
-          .single();
-
-        if (error) {
-          throw new Error(error.message);
-        }
-        setActiveReading(data as TarotReadingRecord);
-      } else {
-        const nowIso = new Date().toISOString();
-        setActiveReading({
-          id: readingCode,
-          ...payload,
-          admin_note: null,
-          created_at: nowIso,
-          updated_at: nowIso,
-        });
-      }
-
-      setFlippedIndices(generated.cards.map(() => false));
-      setShowLookupForm(false);
-      setActiveTab("result");
-    } catch (err) {
-      setSubmitError(
-        err instanceof Error
-          ? err.message
-          : "ဟောစာတမ်း သိမ်းဆည်းရာတွင် အမှားအယွင်း ဖြစ်ပွားပါသည်။ ထပ်မံကြိုးစားကြည့်ပါ။"
-      );
-    } finally {
-      setSubmitting(false);
+      setDrawing(false);
     }
   };
 
@@ -405,8 +406,28 @@ export function TarotExperience() {
       }
 
       const record = data as TarotReadingRecord;
-      setActiveReading(record);
+      const needed = getExpectedCardCount(record.amount_mmk);
       setCategory(record.category);
+      setSpread(needed === 1 ? "one_card" : "three_card");
+
+      if (record.payment_status === "pending_verification" || record.payment_status === "rejected") {
+        setPendingReading(record);
+        setStep("waiting");
+        setShowLookupForm(false);
+        setActiveTab("reading");
+        return;
+      }
+
+      if (record.payment_status === "verified" && (!record.cards_drawn || record.cards_drawn.length < needed)) {
+        setPendingReading(record);
+        setSelectedSlots([]);
+        setStep("draw");
+        setShowLookupForm(false);
+        setActiveTab("reading");
+        return;
+      }
+
+      setActiveReading(record);
       setFlippedIndices(record.cards_drawn.map(() => true));
       setShowLookupForm(false);
       setActiveTab("result");
@@ -420,8 +441,11 @@ export function TarotExperience() {
   const resetReading = () => {
     setStep("question");
     setSelectedSlots([]);
+    setPendingReading(null);
     setSubmitError(null);
     setFormError(null);
+    setDrawError(null);
+    setTelegramStatus("idle");
     setPayment({ paymentMethod: "KBZPay", transactionRef: "", receiptFile: null });
     setActiveTab("menu");
   };
@@ -431,10 +455,9 @@ export function TarotExperience() {
     [flippedIndices]
   );
 
-  const copyReadingCode = async () => {
-    if (!activeReading) return;
+  const copyCode = async (code: string) => {
     try {
-      await navigator.clipboard.writeText(activeReading.reading_code);
+      await navigator.clipboard.writeText(code);
       setCopiedCode(true);
       setTimeout(() => setCopiedCode(false), 1800);
     } catch {
@@ -442,15 +465,18 @@ export function TarotExperience() {
     }
   };
 
-  const handleDemoTopUp = (amount: number) => {
-    setCoins((prev) => prev + amount);
-    setShopNotice(`ဒင်္ဂါး ${amount} ခုကို သင့်လက်ကျန်ထဲသို့ ထည့်သွင်းပြီးပါပြီ။`);
-    setTimeout(() => setShopNotice(null), 3000);
+  const copyAccountPhone = async (method: PaymentMethod, phone: string) => {
+    try {
+      await navigator.clipboard.writeText(phone.replace(/-/g, ""));
+      setCopiedPhone(method);
+      setTimeout(() => setCopiedPhone(null), 1800);
+    } catch {
+      // ignore
+    }
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center sm:py-6 sm:px-4">
-      {/* Mobile-first Cosmic App Shell */}
       <div className="w-full sm:max-w-[430px] min-h-screen sm:min-h-[820px] sm:max-h-[92vh] bg-[#1b1124] sm:rounded-[38px] sm:border sm:border-[#78539c]/35 sm:shadow-[0_30px_90px_rgba(4,1,12,0.85)] flex flex-col overflow-hidden relative">
         {/* TOP ROUNDED PURPLE HEADER */}
         <header className="bg-[#432b56] rounded-b-[26px] px-5 pt-5 pb-4 flex items-center justify-between gap-3 shadow-[0_8px_24px_rgba(12,5,22,0.45)] shrink-0 z-20">
@@ -459,19 +485,26 @@ export function TarotExperience() {
             onClick={() => setActiveTab("menu")}
             className="text-left group"
           >
-            <h1 className="text-[18px] font-semibold tracking-tight text-white leading-snug group-hover:text-[#f4ecff] transition-colors">
-              {headerTitle}
-            </h1>
+            <div className="flex items-baseline gap-2">
+              <h1 className="text-[19px] font-semibold tracking-tight text-white leading-snug group-hover:text-[#f4ecff] transition-colors">
+                {headerTitle}
+              </h1>
+              {activeTab === "menu" && (
+                <span className="text-[11px] font-medium text-[#cbb6e3]">May Kyi</span>
+              )}
+            </div>
           </button>
 
           <button
             type="button"
-            onClick={() => setActiveTab("shop")}
-            aria-label="ဒင်္ဂါးလက်ကျန် ကြည့်ရန်"
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-[#593c73] hover:bg-[#694886] border border-white/10 transition-colors shrink-0"
+            onClick={() => {
+              setShowLookupForm(true);
+              setActiveTab("result");
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-[#593c73] hover:bg-[#694886] border border-white/10 text-xs font-medium text-white transition-colors shrink-0"
           >
-            <GoldCoinIcon className="w-5 h-5 shrink-0" />
-            <span className="text-sm font-semibold text-white tabular-nums">{coins}</span>
+            <Search className="w-3.5 h-3.5 text-[#fae59c]" />
+            <span>ကုဒ်ရှာရန်</span>
           </button>
         </header>
 
@@ -484,24 +517,14 @@ export function TarotExperience() {
                 <h2 className="text-[20px] font-semibold text-white tracking-tight">
                   တားရော့ ဖြန့်ခင်းမှုများ
                 </h2>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowLookupForm(true);
-                    setActiveTab("result");
-                  }}
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#cbb6e3] hover:text-white transition-colors"
-                >
-                  <Search className="w-3.5 h-3.5" />
-                  ကုဒ်ရှာရန်
-                </button>
+                <span className="text-[11px] text-[#cbb6e3]">KBZ · Wave · AYA</span>
               </div>
 
               {(["one_card", "three_card"] as SpreadType[]).map((key) => {
                 const item = SPREAD_META[key];
                 return (
                   <section key={key} className="space-y-3.5">
-                    <div className="grid grid-cols-[106px_1fr] gap-3 items-start">
+                    <div className="grid grid-cols-[118px_1fr] gap-3 items-start">
                       <div>
                         <h3 className="text-[15px] font-medium text-white leading-snug">
                           {item.title}
@@ -509,11 +532,11 @@ export function TarotExperience() {
                         <button
                           type="button"
                           onClick={() => startSpread(key)}
-                          className="mt-3 inline-flex items-center gap-2 px-3 py-2 rounded-2xl bg-[#54376a] hover:bg-[#65447f] border border-white/10 transition-colors"
+                          className="mt-3 inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-[#54376a] hover:bg-[#65447f] border border-white/10 transition-colors"
                         >
-                          <GoldCoinIcon className="w-5 h-5 shrink-0" />
-                          <span className="text-sm font-semibold text-white tabular-nums">
-                            {item.coins}
+                          <Sparkles className="w-3.5 h-3.5 text-[#fae59c] shrink-0" />
+                          <span className="text-xs font-semibold text-[#fae59c] whitespace-nowrap">
+                            {item.priceLabel}
                           </span>
                         </button>
                       </div>
@@ -535,7 +558,57 @@ export function TarotExperience() {
                 );
               })}
 
-              {/* Quick Category Pills matching app features */}
+              {/* Free Daily 1-Card Ritual (78-Card Rider-Waite-Smith Deck) */}
+              <div className="rounded-2xl bg-[#261734] border border-[#f2cf66]/25 p-4 space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-[#432b56] border border-[#f2cf66]/35 flex items-center justify-center text-[#fae59c] shrink-0">
+                      {dailyRevealed ? (
+                        <MotifGlyph motif={dailyCard.motif} className="w-6 h-6" />
+                      ) : (
+                        <Sparkles className="w-4 h-4" />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-semibold text-[#fae59c]">
+                        ယနေ့အတွက် အခမဲ့ တားရော့ ၁ ကတ်
+                      </div>
+                      <div className="text-[11px] text-[#cbb6e3] truncate mt-0.5">
+                        {dailyRevealed
+                          ? `${dailyCard.name} · ${dailyCard.element}`
+                          : "Rider-Waite-Smith ၇၈ ကတ်ထဲမှ ယနေ့စွမ်းအင်"}
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setDailyRevealed((v) => !v)}
+                    className="px-3 py-1.5 rounded-xl bg-[#54376a] hover:bg-[#664480] border border-white/10 text-[11px] font-semibold text-[#fae59c] shrink-0 transition-colors"
+                  >
+                    {dailyRevealed ? "ပိတ်ရန်" : "ဖွင့်ကြည့်ရန်"}
+                  </button>
+                </div>
+
+                {dailyRevealed && (
+                  <div className="pt-3 border-t border-white/10 space-y-2">
+                    <div className="flex flex-wrap gap-1.5">
+                      {dailyCard.keywords.upright.map((kw) => (
+                        <span
+                          key={kw}
+                          className="text-[10px] px-2.5 py-0.5 rounded-full bg-[#432b56] text-[#e8daf7]"
+                        >
+                          {kw}
+                        </span>
+                      ))}
+                    </div>
+                    <p className="text-xs text-[#e3d7f0] leading-loose">
+                      {dailyCard.interpretations[category].upright}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Quick Category Pills */}
               <div className="pt-2 border-t border-white/8">
                 <div className="text-[11px] font-medium text-[#9e89b5] mb-2.5">
                   မေးမြန်းနိုင်သော ကဏ္ဍများ
@@ -550,6 +623,7 @@ export function TarotExperience() {
                         type="button"
                         onClick={() => {
                           setCategory(cat);
+                          setStep("question");
                           setActiveTab("reading");
                         }}
                         className={`flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border text-[11px] font-medium transition-all ${
@@ -568,26 +642,27 @@ export function TarotExperience() {
             </div>
           )}
 
-          {/* ================= TAB 2: READING (QUESTION / DRAW / PAYMENT) ================= */}
+          {/* ================= TAB 2: READING (QUESTION -> PAYMENT -> WAITING -> DRAW) ================= */}
           {activeTab === "reading" && (
             <div className="space-y-5">
-              {/* Compact Step Pills */}
-              <div className="grid grid-cols-3 gap-2">
+              {/* 4-Step Progress Bar */}
+              <div className="grid grid-cols-4 gap-1.5">
                 {(
                   [
                     { id: "question", label: "၁။ မေးခွန်း" },
-                    { id: "draw", label: `၂။ ကတ် (${spreadMeta.cardCount})` },
-                    { id: "payment", label: "၃။ ဖွင့်ရန်" },
+                    { id: "payment", label: "၂။ ငွေချေ" },
+                    { id: "waiting", label: "၃။ စစ်ဆေး" },
+                    { id: "draw", label: "၄။ ကတ်ရွေး" },
                   ] as const
                 ).map((item, idx) => {
-                  const order: ReadingStep[] = ["question", "draw", "payment"];
+                  const order: ReadingStep[] = ["question", "payment", "waiting", "draw"];
                   const currentIdx = order.indexOf(step);
                   const isActive = item.id === step;
                   const isDone = idx < currentIdx;
                   return (
                     <div
                       key={item.id}
-                      className={`py-2 px-2 rounded-xl text-center text-[11px] font-semibold border transition-colors ${
+                      className={`py-2 px-1 rounded-xl text-center text-[10px] font-semibold border transition-colors ${
                         isActive
                           ? "bg-[#54376a] border-[#b99cd6]/50 text-white"
                           : isDone
@@ -613,20 +688,16 @@ export function TarotExperience() {
                         <button
                           key={key}
                           type="button"
-                          onClick={() => {
-                            setSpread(key);
-                            setSelectedSlots([]);
-                          }}
-                          className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-semibold transition-all ${
+                          onClick={() => setSpread(key)}
+                          className={`flex flex-col items-center justify-center py-2 px-2 rounded-xl transition-all ${
                             active
                               ? "bg-[#54376a] text-white shadow"
                               : "text-[#a994bf] hover:text-white"
                           }`}
                         >
-                          <span>{meta.title}</span>
-                          <span className="inline-flex items-center gap-1 text-[11px] text-[#fae59c]">
-                            <GoldCoinIcon className="w-3.5 h-3.5" />
-                            {meta.coins}
+                          <span className="text-xs font-semibold">{meta.title}</span>
+                          <span className="text-[11px] text-[#fae59c] mt-0.5">
+                            {meta.priceLabel}
                           </span>
                         </button>
                       );
@@ -663,13 +734,10 @@ export function TarotExperience() {
                     </div>
                   </div>
 
-                  {/* Name & Contact */}
+                  {/* Inputs */}
                   <div className="space-y-3">
                     <div>
-                      <label
-                        htmlFor="seeker-name"
-                        className="block text-xs font-medium text-[#cbb6e3] mb-1.5"
-                      >
+                      <label htmlFor="seeker-name" className="block text-xs font-medium text-[#cbb6e3] mb-1.5">
                         သင့်အမည် *
                       </label>
                       <input
@@ -683,10 +751,7 @@ export function TarotExperience() {
                     </div>
 
                     <div>
-                      <label
-                        htmlFor="contact-info"
-                        className="block text-xs font-medium text-[#cbb6e3] mb-1.5"
-                      >
+                      <label htmlFor="contact-info" className="block text-xs font-medium text-[#cbb6e3] mb-1.5">
                         ဖုန်း / Viber / Telegram (ထည့်လိုက ထည့်နိုင်သည်)
                       </label>
                       <input
@@ -700,10 +765,7 @@ export function TarotExperience() {
                     </div>
 
                     <div>
-                      <label
-                        htmlFor="tarot-question"
-                        className="block text-xs font-medium text-[#cbb6e3] mb-1.5"
-                      >
+                      <label htmlFor="tarot-question" className="block text-xs font-medium text-[#cbb6e3] mb-1.5">
                         သင်သိလိုသော {categoryMeta.label} မေးခွန်း *
                       </label>
                       <textarea
@@ -744,25 +806,138 @@ export function TarotExperience() {
 
                   <button
                     type="button"
-                    onClick={handleProceedToDraw}
+                    onClick={handleProceedToPayment}
                     className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-[#f2cf66] via-[#f7dc84] to-[#d9a73b] text-[#1b1124] text-sm font-bold shadow-[0_10px_28px_rgba(242,207,102,0.28)] hover:brightness-105 transition-all"
                   >
-                    ကတ်ရွေးချယ်ရန် ဆက်သွားမည်
+                    {spreadMeta.priceLabel} ငွေပေးချေရန် ဆက်သွားမည်
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
               )}
 
-              {/* STEP 2: INTUITIVE CARD DRAW */}
-              {step === "draw" && (
+              {/* STEP 2: PAYMENT PROOF SUBMISSION */}
+              {step === "payment" && (
+                <div className="rounded-2xl bg-[#251733] border border-white/10 p-4">
+                  <PaymentPanel
+                    value={payment}
+                    onChange={setPayment}
+                    onBack={() => setStep("question")}
+                    onSubmit={handleSubmitPayment}
+                    submitting={submitting}
+                    error={submitError}
+                    amountLabel={spreadMeta.priceLabel}
+                    spreadLabel={`မေးကြည့် · ${spreadMeta.title} ဟောစာတမ်း`}
+                  />
+                </div>
+              )}
+
+              {/* STEP 3: LIVE WAITING FOR TELEGRAM ADMIN APPROVAL */}
+              {step === "waiting" && pendingReading && (
                 <div className="space-y-4">
+                  <div className="rounded-2xl bg-[#261734] border border-[#b99cd6]/25 p-5 text-center space-y-4">
+                    {pendingReading.payment_status === "rejected" ? (
+                      <>
+                        <div className="w-14 h-14 rounded-2xl bg-rose-500/20 border border-rose-400/40 mx-auto flex items-center justify-center text-rose-300">
+                          <XCircle className="w-7 h-7" />
+                        </div>
+                        <div className="space-y-1.5">
+                          <h3 className="text-base font-semibold text-white">
+                            ငွေပေးချေမှု အတည်မပြုနိုင်ပါ
+                          </h3>
+                          <p className="text-xs text-[#cbb6e3] leading-relaxed">
+                            ငွေလွှဲအမှတ်စဉ် သို့မဟုတ် ပြေစာပုံ မကိုက်ညီပါသဖြင့် ပြန်လည်စစ်ဆေးပြီး အသစ်တင်ပေးပါ။
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPendingReading(null);
+                            setStep("payment");
+                          }}
+                          className="w-full py-3 rounded-xl bg-gradient-to-r from-[#f2cf66] to-[#d9a73b] text-[#1b1124] text-xs font-bold"
+                        >
+                          ငွေလွှဲပြေစာ ပြန်တင်ရန်
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <div className="w-14 h-14 rounded-2xl bg-[#54376a] border border-[#f2cf66]/40 mx-auto flex items-center justify-center text-[#fae59c] animate-pulse">
+                          <Clock className="w-7 h-7" />
+                        </div>
+                        <div className="space-y-1.5">
+                          <h3 className="text-base font-semibold text-white">
+                            Admin မှ ငွေပေးချေမှု စစ်ဆေးနေပါသည်
+                          </h3>
+                          <p className="text-xs text-[#cbb6e3] leading-relaxed">
+                            Admin မှ Telegram မှတစ်ဆင့် အတည်ပြုလိုက်သည်နှင့် ဤစာမျက်နှာတွင် တားရော့ကတ် ရွေးချယ်ခွင့် အလိုအလျောက် ပွင့်လာပါမည်။
+                          </p>
+                        </div>
+
+                        <div className="rounded-xl bg-[#1b1124] border border-white/10 p-3.5 space-y-2 text-left">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="text-[#9e89b5]">ဟောစာတမ်းကုဒ်</span>
+                            <button
+                              type="button"
+                              onClick={() => copyCode(pendingReading.reading_code)}
+                              className="inline-flex items-center gap-1.5 font-mono font-bold text-[#fae59c]"
+                            >
+                              {pendingReading.reading_code}
+                              {copiedCode ? (
+                                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                              ) : (
+                                <Copy className="w-3.5 h-3.5" />
+                              )}
+                            </button>
+                          </div>
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="text-[#9e89b5]">ငွေပေးချေမှု</span>
+                            <span className="text-white font-medium">
+                              {pendingReading.payment_method} · {pendingReading.amount_mmk.toLocaleString()} ကျပ်
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="text-[#9e89b5]">Telegram အကြောင်းကြားမှု</span>
+                            <span className="inline-flex items-center gap-1 text-emerald-300 font-medium">
+                              <Send className="w-3 h-3" />
+                              {telegramStatus === "sent" ? "Admin ထံ ပေးပို့ပြီး" : "စောင့်ဆိုင်းနေဆဲ"}
+                            </span>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          disabled={checkingStatus}
+                          onClick={() => checkVerificationStatus(pendingReading.id, true)}
+                          className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#54376a] hover:bg-[#664480] text-xs font-semibold text-white transition-colors"
+                        >
+                          <RefreshCw className={`w-3.5 h-3.5 ${checkingStatus ? "animate-spin" : ""}`} />
+                          အခြေအနေ ပြန်လည်စစ်ဆေးရန်
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* STEP 4: VERIFIED INTUITIVE CARD DRAW */}
+              {step === "draw" && pendingReading && (
+                <div className="space-y-4">
+                  <div className="rounded-2xl bg-emerald-500/12 border border-emerald-400/35 px-3.5 py-2.5 flex items-center gap-2 text-xs text-emerald-200">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <span>ငွေပေးချေမှု အတည်ပြုပြီးပါပြီ! စိတ်တည်ငြိမ်စွာ ကတ်ရွေးချယ်ပါ။</span>
+                  </div>
+
+                  <div className="rounded-2xl bg-[#432b56]/45 border border-[#f2cf66]/20 px-3.5 py-2.5 text-[11px] text-[#e8daf7] leading-relaxed">
+                    🌿 <strong className="text-[#fae59c]">အာရုံစုစည်းခြင်း (Grounding Ritual):</strong> ကတ်မရွေးမီ အသက်ပြင်းပြင်း ၃ ကြိမ် ရှူသွင်းပြီး မေးခွန်းကို စိတ်ထဲငြိမ်သက်စွာ အာရုံပြုပါ။
+                  </div>
+
                   <div className="rounded-2xl bg-[#261734] border border-white/8 p-3.5 flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="text-[11px] font-medium text-[#fae59c]">
-                        အာရုံပြုပြီး ကတ် {spreadMeta.cardCount} ကတ် ရွေးချယ်ပါ
+                        အာရုံပြုပြီး ကတ် {expectedCardCount} ကတ် ရွေးချယ်ပါ
                       </div>
                       <p className="text-xs text-[#d4c4e8] mt-1 line-clamp-2 leading-relaxed">
-                        &ldquo;{question}&rdquo;
+                        &ldquo;{pendingReading.question}&rdquo;
                       </p>
                     </div>
                     <button
@@ -775,15 +950,14 @@ export function TarotExperience() {
                     </button>
                   </div>
 
-                  {/* Position Indicators */}
                   <div
                     className={`grid gap-2 ${
-                      spreadMeta.cardCount === 1 ? "grid-cols-1" : "grid-cols-3"
+                      expectedCardCount === 1 ? "grid-cols-1" : "grid-cols-3"
                     }`}
                   >
-                    {(spreadMeta.cardCount === 1
+                    {(expectedCardCount === 1
                       ? ["အဓိက သတင်းစကား"]
-                      : categoryMeta.positions
+                      : CATEGORY_META[pendingReading.category].positions
                     ).map((pos, idx) => {
                       const filled = selectedSlots[idx] !== undefined;
                       const myanmarIdx = ["၁", "၂", "၃"][idx];
@@ -803,7 +977,6 @@ export function TarotExperience() {
                     })}
                   </div>
 
-                  {/* 12 Ornate Purple Mandala Cards */}
                   <div
                     className={`grid grid-cols-4 gap-2.5 transition-opacity duration-300 ${
                       shuffling ? "opacity-40 scale-[0.98]" : "opacity-100"
@@ -825,98 +998,40 @@ export function TarotExperience() {
                     })}
                   </div>
 
-                  <div className="flex items-center gap-2.5 pt-2">
-                    <button
-                      type="button"
-                      onClick={() => setStep("question")}
-                      className="px-4 py-3 rounded-xl border border-white/15 bg-[#261734] text-xs font-medium text-white/80 hover:text-white transition-colors"
-                    >
-                      နောက်သို့
-                    </button>
-                    <button
-                      type="button"
-                      disabled={selectedSlots.length !== spreadMeta.cardCount}
-                      onClick={() => setStep("payment")}
-                      className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-gradient-to-r from-[#f2cf66] via-[#f7dc84] to-[#d9a73b] text-[#1b1124] text-xs font-bold shadow-[0_8px_24px_rgba(242,207,102,0.28)] hover:brightness-105 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-                    >
-                      ဟောစာတမ်းဖွင့်ရန် ({selectedSlots.length}/{spreadMeta.cardCount})
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* STEP 3: UNLOCK WITH COINS OR LOCAL WALLET */}
-              {step === "payment" && (
-                <div className="space-y-4">
-                  {/* Fast Coin Unlock Card */}
-                  <div className="rounded-2xl bg-gradient-to-br from-[#4b2e66] to-[#321d47] border border-[#b99cd6]/30 p-4 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <div className="text-xs font-semibold text-white">
-                          ဒင်္ဂါးဖြင့် ချက်ချင်းဖွင့်ကြည့်ရန်
-                        </div>
-                        <div className="text-[11px] text-[#cbb6e3] mt-0.5">
-                          လက်ကျန်ဒင်္ဂါး - {coins} ခု
-                        </div>
-                      </div>
-                      <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1b1124]/60 border border-white/10">
-                        <GoldCoinIcon className="w-4 h-4" />
-                        <span className="text-xs font-bold text-[#fae59c]">
-                          {spreadMeta.coins}
-                        </span>
-                      </div>
+                  {drawError && (
+                    <div className="rounded-xl border border-rose-400/40 bg-rose-500/15 px-3.5 py-2.5 text-xs text-rose-200">
+                      {drawError}
                     </div>
+                  )}
 
-                    <button
-                      type="button"
-                      disabled={submitting || coins < spreadMeta.coins}
-                      onClick={handleUnlockWithCoins}
-                      className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-gradient-to-r from-[#f2cf66] via-[#f7dc84] to-[#d9a73b] text-[#1b1124] text-xs font-bold shadow-[0_8px_22px_rgba(242,207,102,0.25)] hover:brightness-105 disabled:opacity-45 disabled:cursor-not-allowed transition-all"
-                    >
-                      <Sparkles className="w-4 h-4" />
-                      {coins >= spreadMeta.coins
-                        ? `ဒင်္ဂါး ${spreadMeta.coins} ခုဖြင့် ချက်ချင်းဖွင့်မည်`
-                        : "ဒင်္ဂါးမလုံလောက်ပါ (ဆိုင်တွင် ဖြည့်ပါ)"}
-                    </button>
-                  </div>
-
-                  <div className="flex items-center gap-3 text-[11px] text-[#8f79a6]">
-                    <div className="flex-1 h-px bg-white/10" />
-                    <span>သို့မဟုတ် Wallet ဖြင့် တိုက်ရိုက်ငွေချေရန်</span>
-                    <div className="flex-1 h-px bg-white/10" />
-                  </div>
-
-                  <div className="rounded-2xl bg-[#251733] border border-white/10 p-4">
-                    <PaymentPanel
-                      value={payment}
-                      onChange={setPayment}
-                      onBack={() => setStep("draw")}
-                      onSubmit={handleSubmitWalletReading}
-                      submitting={submitting}
-                      error={submitError}
-                      amountLabel={spreadMeta.priceLabel}
-                      spreadLabel={`တားရော့ ${spreadMeta.title} ဟောစာတမ်း`}
-                    />
-                  </div>
+                  <button
+                    type="button"
+                    disabled={drawing || selectedSlots.length !== expectedCardCount}
+                    onClick={handleConfirmDraw}
+                    className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#f2cf66] via-[#f7dc84] to-[#d9a73b] text-[#1b1124] text-sm font-bold shadow-[0_8px_24px_rgba(242,207,102,0.28)] hover:brightness-105 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    {drawing
+                      ? "ဟောစာတမ်း ဖွင့်နေပါသည်..."
+                      : `ဟောစာတမ်း ကြည့်ရှုရန် (${selectedSlots.length}/${expectedCardCount})`}
+                  </button>
                 </div>
               )}
             </div>
           )}
 
-          {/* ================= TAB 3: RESULT & CODE LOOKUP ================= */}
+          {/* ================= TAB 3: RESULT & SMART CODE LOOKUP ================= */}
           {activeTab === "result" && (
             <div className="space-y-5">
-              {/* Reading Code Lookup Panel */}
               {(!activeReading || showLookupForm) && (
                 <div className="rounded-2xl bg-[#261734] border border-[#b99cd6]/20 p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <div>
                       <h3 className="text-sm font-semibold text-white">
-                        သိမ်းဆည်းထားသော ဟောစာတမ်း ရှာရန်
+                        ဟောစာတမ်းကုဒ်ဖြင့် ရှာရန်
                       </h3>
                       <p className="text-[11px] text-[#b9a7cc] mt-0.5">
-                        ဟောစာတမ်းကုဒ် (ဥပမာ - ARC-7K2M9P) ကို ထည့်သွင်းပါ။
+                        သိမ်းထားသော ကုဒ် (ဥပမာ - ARC-7K2M9P) ကို ထည့်သွင်းပါ။
                       </p>
                     </div>
                     {activeReading && (
@@ -964,7 +1079,7 @@ export function TarotExperience() {
                     ဟောစာတမ်း မရှိသေးပါ
                   </h3>
                   <p className="text-xs text-[#b9a7cc] leading-relaxed">
-                    မီနူးမှ တစ်ကတ် သို့မဟုတ် သုံးကတ် ဟောစာတမ်းကို ရွေးချယ်ပြီး သင့်မေးခွန်းအတွက် တားရော့ကတ် ဖွင့်ကြည့်လိုက်ပါ။
+                    မီနူးမှ တစ်ကတ် (၅,၀၀၀ ကျပ်) သို့မဟုတ် သုံးကတ် (၁၀,၀၀၀ ကျပ်) ကို ရွေးချယ်ပြီး မေးခွန်းမေးမြန်းနိုင်ပါသည်။
                   </p>
                   <button
                     type="button"
@@ -976,26 +1091,17 @@ export function TarotExperience() {
                 </div>
               ) : (
                 <div className="space-y-5">
-                  {/* Reading Summary Header */}
                   <div className="rounded-2xl bg-[#261734] border border-[#b99cd6]/20 p-4 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#54376a] text-[#f4ecff]">
                           {CATEGORY_META[activeReading.category].label}
                         </span>
-                        {activeReading.payment_status === "verified" ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
-                            <CheckCircle2 className="w-3 h-3" />
-                            အတည်ပြုပြီး
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-amber-400/15 text-amber-200 border border-amber-300/30">
-                            <Clock className="w-3 h-3" />
-                            {activeReading.payment_method} · စစ်ဆေးနေဆဲ
-                          </span>
-                        )}
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+                          <CheckCircle2 className="w-3 h-3" />
+                          အတည်ပြုပြီး
+                        </span>
                       </div>
-
                       <button
                         type="button"
                         onClick={() => setShowLookupForm((v) => !v)}
@@ -1019,7 +1125,7 @@ export function TarotExperience() {
                       <span className="text-[11px] text-[#9e89b5]">ဟောစာတမ်းကုဒ်</span>
                       <button
                         type="button"
-                        onClick={copyReadingCode}
+                        onClick={() => copyCode(activeReading.reading_code)}
                         className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#1b1124] border border-[#f2cf66]/40 font-mono text-xs font-bold tracking-widest text-[#fae59c]"
                       >
                         {activeReading.reading_code}
@@ -1032,7 +1138,6 @@ export function TarotExperience() {
                     </div>
                   </div>
 
-                  {/* Flip Cards */}
                   <div className="rounded-2xl bg-[#261734] border border-white/8 p-4 space-y-4">
                     <div className="flex items-center justify-between gap-2">
                       <h4 className="text-sm font-semibold text-white">
@@ -1069,7 +1174,6 @@ export function TarotExperience() {
                     </div>
                   </div>
 
-                  {/* Card Interpretations */}
                   <div className="space-y-3">
                     {activeReading.cards_drawn.map((card, idx) => {
                       const myanmarIdx = ["၁", "၂", "၃"][idx] ?? String(idx + 1);
@@ -1105,7 +1209,6 @@ export function TarotExperience() {
                     })}
                   </div>
 
-                  {/* Synthesis & Action Steps */}
                   <div className="rounded-2xl bg-[#261734] border border-[#b99cd6]/20 p-4 space-y-4">
                     <div>
                       <span className="text-[11px] font-semibold text-[#fae59c]">
@@ -1133,6 +1236,20 @@ export function TarotExperience() {
                       ))}
                     </div>
 
+                    <div className="pt-3 border-t border-white/10 space-y-2">
+                      <span className="text-[11px] font-semibold text-[#fae59c]">
+                        ကိုယ်တိုင် ဆင်ခြင်ရန် မေးခွန်းများ (Reflection Journal)
+                      </span>
+                      <ul className="space-y-1.5 text-[11px] text-[#d4c4e8] leading-relaxed list-disc pl-4">
+                        <li>
+                          ဤကတ်များထဲမှ သင့်စိတ်ထဲ အထိမိဆုံး သို့မဟုတ် အနည်းငယ် စိုးရိမ်မိစေသော အချက်က ဘာဖြစ်မလဲ?
+                        </li>
+                        <li>
+                          {activeReading.cards_drawn[activeReading.cards_drawn.length - 1]?.name} ၏ စွမ်းအင်ကို လက်တွေ့ဘဝထဲ ဖိတ်ခေါ်ရန် ယနေ့ ချက်ချင်းပြောင်းလဲနိုင်သော အကျင့်တစ်ခုက ဘာလဲ?
+                        </li>
+                      </ul>
+                    </div>
+
                     {activeReading.admin_note && (
                       <div className="rounded-xl border border-[#f2cf66]/40 bg-[#f2cf66]/10 p-3.5">
                         <div className="text-[11px] font-semibold text-[#fae59c] mb-1">
@@ -1158,78 +1275,94 @@ export function TarotExperience() {
             </div>
           )}
 
-          {/* ================= TAB 4: SHOP (COIN PACKS & ADMIN) ================= */}
-          {activeTab === "shop" && (
+          {/* ================= TAB 4: PAYMENT INFO & TELEGRAM ================= */}
+          {activeTab === "payinfo" && (
             <div className="space-y-5">
-              <div className="rounded-2xl spread-banner-bg border border-[#9e75d0]/30 p-4 flex items-center justify-between">
-                <div>
-                  <div className="text-[11px] text-[#d9c7ed]">လက်ရှိ ဒင်္ဂါးလက်ကျန်</div>
-                  <div className="text-2xl font-bold text-white mt-0.5 flex items-center gap-2">
-                    <GoldCoinIcon className="w-6 h-6" />
-                    <span>{coins}</span>
-                  </div>
+              <div className="rounded-2xl spread-banner-bg border border-[#9e75d0]/30 p-4 space-y-2">
+                <div className="text-sm font-semibold text-white">
+                  မေးကြည့် (May Kyi) · ဝန်ဆောင်ခနှုန်းထား
                 </div>
-                <div className="text-right text-[11px] text-[#e6d2ff] leading-relaxed">
-                  <div>၁ ကတ် · 2 Coins</div>
-                  <div>၃ ကတ် · 5 Coins</div>
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <div className="rounded-xl bg-[#1b1124]/65 border border-white/10 p-2.5">
+                    <div className="text-[11px] text-[#cbb6e3]">တစ်ကတ် ဟောစာတမ်း</div>
+                    <div className="text-sm font-bold text-[#fae59c] mt-0.5">၅,၀၀၀ ကျပ်</div>
+                  </div>
+                  <div className="rounded-xl bg-[#1b1124]/65 border border-white/10 p-2.5">
+                    <div className="text-[11px] text-[#cbb6e3]">သုံးကတ် ဟောစာတမ်း</div>
+                    <div className="text-sm font-bold text-[#fae59c] mt-0.5">၁၀,၀၀၀ ကျပ်</div>
+                  </div>
                 </div>
               </div>
 
-              {shopNotice && (
-                <div className="rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-3.5 py-2.5 text-xs text-emerald-200">
-                  {shopNotice}
-                </div>
-              )}
-
-              <div className="space-y-3">
-                <h3 className="text-sm font-semibold text-white">ဒင်္ဂါး ဖြည့်သွင်းရန်</h3>
-                {COIN_PACKS.map((pack) => (
-                  <div
-                    key={pack.id}
-                    className="rounded-2xl bg-[#261734] border border-[#b99cd6]/20 p-4 flex items-center justify-between gap-3"
-                  >
-                    <div className="space-y-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="inline-flex items-center gap-1.5 text-base font-bold text-white">
-                          <GoldCoinIcon className="w-5 h-5" />
-                          {pack.coins} ဒင်္ဂါး
-                        </span>
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#54376a] text-[#fae59c] font-medium">
-                          {pack.tag}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-[#b9a7cc] leading-relaxed">{pack.desc}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleDemoTopUp(pack.coins)}
-                      className="px-3.5 py-2 rounded-xl bg-[#54376a] hover:bg-[#674582] border border-white/10 text-xs font-semibold text-[#fae59c] shrink-0 transition-colors"
+              <div className="space-y-2.5">
+                <h3 className="text-sm font-semibold text-white">ငွေလွှဲနိုင်သော အကောင့်များ</h3>
+                {(["KBZPay", "WavePay", "AYA Pay"] as PaymentMethod[]).map((method) => {
+                  const acc = PAYMENT_ACCOUNTS[method];
+                  return (
+                    <div
+                      key={method}
+                      className="rounded-2xl bg-[#261734] border border-[#b99cd6]/20 p-3.5 flex items-center justify-between gap-3"
                     >
-                      {pack.price}
-                    </button>
-                  </div>
-                ))}
+                      <div className="min-w-0">
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium border ${acc.badgeClass}`}
+                        >
+                          {acc.name}
+                        </span>
+                        <div className="text-sm font-mono font-semibold text-[#fae59c] mt-1">
+                          {acc.phone}
+                        </div>
+                        <div className="text-[11px] text-[#b9a7cc]">{acc.accountName}</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => copyAccountPhone(method, acc.phone)}
+                        className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#54376a] hover:bg-[#664480] text-xs font-medium text-white shrink-0"
+                      >
+                        {copiedPhone === method ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-300" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                        {copiedPhone === method ? "ကူးပြီး" : "ကူးယူ"}
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
 
-              <div className="rounded-2xl bg-[#261734] border border-white/8 p-4 space-y-2 text-[11px] text-[#b9a7cc] leading-relaxed">
-                <div className="font-semibold text-white text-xs">
-                  KBZPay · WavePay · AYA Pay
-                </div>
-                <p>
-                  တိုက်ရိုက် ငွေလွှဲပြေစာတင်၍ ဟောစာတမ်းဖွင့်လိုပါက ဟောစာတမ်း အဆင့် (၃) တွင် KBZPay / WavePay / AYA Pay ဖြင့်လည်း တိုက်ရိုက်ငွေပေးချေနိုင်ပါသည်။
-                </p>
+              <div className="rounded-2xl bg-[#261734] border border-white/10 p-4 space-y-2 text-xs text-[#d4c4e8] leading-relaxed">
+                <div className="font-semibold text-white">လုပ်ဆောင်ပုံ အဆင့်ဆင့်</div>
+                <p>၁။ မီနူးမှ တစ်ကတ် သို့မဟုတ် သုံးကတ် ရွေးပြီး မေးခွန်းရေးသားပါ။</p>
+                <p>၂။ KBZPay / WavePay / AYA Pay ဖြင့် ငွေလွှဲပြီး ပြေစာပုံ သို့မဟုတ် အမှတ်စဉ် တင်ပါ။</p>
+                <p>၃။ Admin မှ Telegram မှတစ်ဆင့် အတည်ပြုပြီးသည်နှင့် ကတ်ရွေးချယ်၍ ဟောစာတမ်း ကြည့်ရှုနိုင်ပါပြီ။</p>
               </div>
 
-              <Link
-                href="/admin"
-                className="flex items-center justify-between w-full px-4 py-3 rounded-2xl bg-[#261734] hover:bg-[#321f45] border border-white/10 text-xs text-[#cbb6e3] hover:text-white transition-colors"
-              >
-                <span className="inline-flex items-center gap-2">
-                  <Shield className="w-4 h-4 text-[#f2cf66]" />
-                  <span>စီမံခန့်ခွဲမှု စာမျက်နှာ (Admin)</span>
-                </span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
+              <div className="space-y-2">
+                <a
+                  href="https://t.me/MayKyibot"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center justify-between w-full px-4 py-3 rounded-2xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-xs text-sky-200 transition-colors"
+                >
+                  <span className="inline-flex items-center gap-2 font-medium">
+                    <Send className="w-4 h-4" />
+                    <span>Telegram Bot (@MayKyibot)</span>
+                  </span>
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+
+                <Link
+                  href="/admin"
+                  className="flex items-center justify-between w-full px-4 py-3 rounded-2xl bg-[#261734] hover:bg-[#321f45] border border-white/10 text-xs text-[#cbb6e3] hover:text-white transition-colors"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <Shield className="w-4 h-4 text-[#f2cf66]" />
+                    <span>စီမံခန့်ခွဲမှု စာမျက်နှာ (Admin)</span>
+                  </span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
             </div>
           )}
         </main>
@@ -1250,7 +1383,7 @@ export function TarotExperience() {
               },
               {
                 id: "reading",
-                label: "ဟောစာတမ်း",
+                label: "မေးမြန်း",
                 icon: () => <TarotCardsNavIcon className="w-5 h-5" />,
               },
               {
@@ -1259,11 +1392,9 @@ export function TarotExperience() {
                 icon: () => <ResultNavIcon className="w-5 h-5" />,
               },
               {
-                id: "shop",
-                label: "ဆိုင်",
-                icon: (active: boolean) => (
-                  <ShoppingBag className={`w-5 h-5 ${active ? "fill-white/20" : ""}`} />
-                ),
+                id: "payinfo",
+                label: "ငွေလွှဲ",
+                icon: () => <CreditCard className="w-5 h-5" />,
               },
             ] as const
           ).map((tab) => {

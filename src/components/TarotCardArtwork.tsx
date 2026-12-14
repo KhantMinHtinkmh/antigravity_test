@@ -123,6 +123,27 @@ export function MotifGlyph({ motif, className = "w-20 h-20" }: { motif: string; 
           <line x1="26" y1="76" x2="74" y2="76" strokeLinecap="round" />
         </svg>
       );
+    case "wand":
+      return (
+        <svg viewBox="0 0 100 100" className={className} fill="none" stroke="currentColor" strokeWidth="1.6">
+          <line x1="50" y1="18" x2="50" y2="84" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M50 32C40 28 36 22 36 16C44 18 48 24 50 32Z" />
+          <path d="M50 46C60 42 65 36 66 30C58 32 53 38 50 46Z" />
+          <path d="M50 62C41 59 37 54 36 48C43 50 47 55 50 62Z" strokeOpacity="0.7" />
+          <circle cx="50" cy="14" r="3" fill="currentColor" />
+        </svg>
+      );
+    case "pentacle":
+      return (
+        <svg viewBox="0 0 100 100" className={className} fill="none" stroke="currentColor" strokeWidth="1.5">
+          <circle cx="50" cy="50" r="32" />
+          <circle cx="50" cy="50" r="27" strokeOpacity="0.45" />
+          <path
+            d="M50 22L57.5 44L80 44L61.5 57.5L68.5 79L50 65.5L31.5 79L38.5 57.5L20 44L42.5 44L50 22Z"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
     default:
       return (
         <svg viewBox="0 0 100 100" className={className} fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -357,6 +378,9 @@ export function TarotFlipCard({
 
               <div className="relative z-10 flex items-center justify-between text-[11px] text-[#f2cf66]">
                 <span className="font-mono font-semibold">{card.numeral}</span>
+                <span className="text-[9px] px-2 py-0.5 rounded-full bg-white/[0.08] border border-white/15 text-[#f4ecff]">
+                  {card.arcana === "minor" ? "မိုင်နာ" : "မေဂျာ"}
+                </span>
                 <span>{card.element}</span>
               </div>
 

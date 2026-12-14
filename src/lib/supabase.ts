@@ -13,6 +13,8 @@ export const supabase = createClient(
 export type ReadingCategory = "love" | "education" | "business";
 export type PaymentMethod = "KBZPay" | "WavePay" | "AYA Pay";
 export type PaymentStatus = "pending_verification" | "verified" | "rejected";
+export type TarotArcana = "major" | "minor";
+export type TarotSuit = "wands" | "cups" | "swords" | "pentacles";
 
 export interface DrawnCardRecord {
   id: number;
@@ -21,6 +23,8 @@ export interface DrawnCardRecord {
   element: string;
   archetype: string;
   motif: string;
+  arcana?: TarotArcana;
+  suit?: TarotSuit | null;
   upright: boolean;
   position: string;
   keywords: string[];

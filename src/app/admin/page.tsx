@@ -92,7 +92,9 @@ export default function AdminDashboardPage() {
     const total = readings.length;
     const pending = readings.filter((r) => r.payment_status === "pending_verification").length;
     const verified = readings.filter((r) => r.payment_status === "verified").length;
-    const verifiedMmk = verified * 10000;
+    const verifiedMmk = readings
+      .filter((r) => r.payment_status === "verified")
+      .reduce((sum, r) => sum + (r.amount_mmk || 0), 0);
     return { total, pending, verified, verifiedMmk };
   }, [readings]);
 
@@ -124,7 +126,7 @@ export default function AdminDashboardPage() {
               ငွေပေးချေမှု စစ်ဆေးအတည်ပြုရန်
             </h1>
             <p className="text-xs text-white/65 mt-2 leading-relaxed">
-              KBZPay / WavePay / AYA Pay ၁၀,၀၀၀ ကျပ် ငွေလွှဲပြေစာများကို စစ်ဆေးရန်နှင့် ဆရာ၏ မှတ်ချက်ထည့်ရန် PIN နံပါတ် ရိုက်ထည့်ပါ။
+              KBZPay / WavePay / AYA Pay (၅,၀၀၀ ကျပ် / ၁၀,၀၀၀ ကျပ်) ငွေလွှဲပြေစာများကို စစ်ဆေးရန်နှင့် ဆရာ၏ မှတ်ချက်ထည့်ရန် PIN နံပါတ် ရိုက်ထည့်ပါ။
             </p>
           </div>
 
@@ -158,10 +160,10 @@ export default function AdminDashboardPage() {
             className="inline-flex items-center gap-1.5 text-xs text-[#e2c285] hover:underline mb-2"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            Arcana MM ပင်မစာမျက်နှာသို့
+            မေးကြည့် (May Kyi) ပင်မစာမျက်နှာသို့
           </Link>
           <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-[#f7f3ea]">
-            စတူဒီယို စီမံခန့်ခွဲမှု · ဟောစာတမ်းနှင့် ငွေပေးချေမှုများ
+            မေးကြည့် (May Kyi) စီမံခန့်ခွဲမှု · ဟောစာတမ်းနှင့် ငွေပေးချေမှုများ
           </h1>
         </div>
         <button

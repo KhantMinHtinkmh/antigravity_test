@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
-import { Check, Copy, ImagePlus, ShieldCheck, Sparkles, UploadCloud, X } from "lucide-react";
+import { Check, Copy, ImagePlus, Send, ShieldCheck, UploadCloud, X } from "lucide-react";
 import type { PaymentMethod } from "@/lib/supabase";
 
-const PAYMENT_ACCOUNTS: Record<
+export const PAYMENT_ACCOUNTS: Record<
   PaymentMethod,
   {
     name: string;
@@ -17,15 +17,15 @@ const PAYMENT_ACCOUNTS: Record<
 > = {
   KBZPay: {
     name: "KBZPay",
-    accountName: "Arcana MM Tarot Studio",
+    accountName: "May Kyi (မေးကြည့်) Tarot",
     phone: "09-798-442-109",
     badgeClass: "bg-sky-500/15 text-sky-200 border-sky-400/35",
     borderClass: "border-sky-400/60 bg-sky-500/15",
-    note: "KBZPay ဖြင့် ငွေလွှဲပြီး ငွေလွှဲအမှတ်စဉ် နောက်ဆုံး ၆ လုံး သို့မဟုတ် ပြေစာပုံကို ထည့်သွင်းပေးပါ။",
+    note: "KBZPay ဖြင့် ငွေလွှဲပြီး ငွေလွှဲအမှတ်စဉ် နောက်ဆုံး ၆ လုံး သို့မဟုတ် ပြေစာပုံကို တင်ပေးပါ။",
   },
   WavePay: {
     name: "WavePay",
-    accountName: "Arcana MM Tarot Studio",
+    accountName: "May Kyi (မေးကြည့်) Tarot",
     phone: "09-798-442-109",
     badgeClass: "bg-amber-400/15 text-amber-200 border-amber-300/35",
     borderClass: "border-amber-300/60 bg-amber-400/15",
@@ -33,7 +33,7 @@ const PAYMENT_ACCOUNTS: Record<
   },
   "AYA Pay": {
     name: "AYA Pay",
-    accountName: "Arcana MM Tarot Studio",
+    accountName: "May Kyi (မေးကြည့်) Tarot",
     phone: "09-442-881-019",
     badgeClass: "bg-rose-400/15 text-rose-200 border-rose-300/35",
     borderClass: "border-rose-300/60 bg-rose-400/15",
@@ -98,7 +98,7 @@ export function PaymentPanel({
       <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-white/10">
         <div>
           <span className="text-[11px] font-medium text-[#cbb6e3]">
-            ငွေပေးချေမှု အတည်ပြုရန်
+            အဆင့် ၂ · ငွေပေးချေမှု
           </span>
           <h3 className="text-base font-semibold text-white mt-0.5">
             {spreadLabel}
@@ -143,7 +143,7 @@ export function PaymentPanel({
           >
             {activeAccount.name}
           </span>
-          <span className="text-[11px] text-[#cbb6e3]">ချက်ချင်း ကြည့်ရှုနိုင်မည်</span>
+          <span className="text-[11px] text-[#cbb6e3]">Telegram မှ ချက်ချင်းစစ်ဆေးမည်</span>
         </div>
 
         <div className="flex items-center justify-between gap-2 rounded-xl bg-[#1b1124] border border-white/10 px-3.5 py-2.5">
@@ -186,7 +186,7 @@ export function PaymentPanel({
 
         <div>
           <label className="block text-xs font-medium text-[#cbb6e3] mb-1.5">
-            ငွေလွှဲပြေစာ ပုံတင်ရန် (ရွေးချယ်နိုင်သည် · 5MB)
+            ငွေလွှဲပြေစာ ပုံတင်ရန် (အကြံပြုပါသည် · 5MB)
           </label>
           {previewUrl ? (
             <div className="flex items-center justify-between gap-3 rounded-xl bg-[#1b1124] border border-[#f2cf66]/40 px-3 py-2">
@@ -241,7 +241,7 @@ export function PaymentPanel({
       <div className="flex items-center gap-2 text-[11px] text-[#b9a5cf] leading-relaxed">
         <ShieldCheck className="w-4 h-4 text-emerald-300 shrink-0" />
         <span>
-          သင့်ဟောစာတမ်းကို ကိုယ်ပိုင်ကုဒ်နံပါတ်ဖြင့် လုံခြုံစွာ သိမ်းဆည်းပေးထားပါမည်။
+          ငွေလွှဲပြေစာ ပေးပို့ပြီးသည်နှင့် Admin မှ Telegram မှတစ်ဆင့် စစ်ဆေးအတည်ပြုပေးမည်ဖြစ်ပြီး ကတ်ရွေးချယ်ခွင့် ချက်ချင်းပွင့်လာပါမည်။
         </span>
       </div>
 
@@ -263,12 +263,12 @@ export function PaymentPanel({
           {submitting ? (
             <>
               <UploadCloud className="w-4 h-4 animate-bounce" />
-              ပြင်ဆင်နေပါသည်...
+              ပေးပို့နေပါသည်...
             </>
           ) : (
             <>
-              <Sparkles className="w-4 h-4" />
-              {amountLabel} အတည်ပြုပြီး ဖွင့်ကြည့်ရန်
+              <Send className="w-4 h-4" />
+              {amountLabel} ပြေစာပေးပို့ရန်
             </>
           )}
         </button>

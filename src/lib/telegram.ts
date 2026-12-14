@@ -62,12 +62,14 @@ function escapeHtml(text: string): string {
 
 export function formatPaymentMessage(reading: TarotReadingRecord): string {
   const categoryLabel = CATEGORY_META[reading.category]?.label ?? reading.category;
+  const spreadLabel = reading.amount_mmk <= 5000 ? "တစ်ကတ် (1 Card)" : "သုံးကတ် (3 Cards)";
   const lines = [
-    `🔮 <b>ငွေပေးချေမှု အသစ်ဝင်လာပါပြီ (Arcana MM)</b>`,
+    `🔮 <b>ငွေပေးချေမှု အသစ်ဝင်လာပါပြီ — မေးကြည့် (May Kyi)</b>`,
     ``,
     `🆔 ကုဒ်နံပါတ်: <code>${escapeHtml(reading.reading_code)}</code>`,
     `👤 အမည်: <b>${escapeHtml(reading.seeker_name)}</b>`,
     reading.contact_info ? `📞 ဆက်သွယ်ရန်: ${escapeHtml(reading.contact_info)}` : null,
+    `🃏 အမျိုးအစား: <b>${spreadLabel}</b>`,
     `✨ ကဏ္ဍ: ${escapeHtml(categoryLabel)}`,
     `💳 Wallet: <b>${escapeHtml(reading.payment_method)}</b> · <b>${reading.amount_mmk.toLocaleString()} MMK</b>`,
     `🧾 ငွေလွှဲအမှတ်: <code>${escapeHtml(reading.transaction_ref || "မထည့်ထားပါ")}</code>`,
