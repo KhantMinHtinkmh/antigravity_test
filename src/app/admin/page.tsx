@@ -174,6 +174,21 @@ export default function AdminDashboardPage() {
         </button>
       </div>
 
+      <div className="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-[#e2c285]/25">
+        <div className="text-xs text-white/75 leading-relaxed">
+          <strong className="text-[#f3dfb6]">Telegram Admin Bot (@MayKyibot):</strong>{" "}
+          Telegram မှတစ်ဆင့် ငွေလွှဲပြေစာများကို တိုက်ရိုက် Approve / Reject လုပ်ရန် Bot ကို ဖွင့်ပြီး <code className="px-1.5 py-0.5 rounded bg-black/40 text-[#e2c285]">/start</code> နှိပ်ထားပါ။
+        </div>
+        <a
+          href="https://t.me/MayKyibot"
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center justify-center gap-1.5 self-start sm:self-auto px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-xs font-semibold text-sky-200 shrink-0"
+        >
+          @MayKyibot ဖွင့်ရန် <ExternalLink className="w-3.5 h-3.5" />
+        </a>
+      </div>
+
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="glass-panel rounded-2xl p-5">
           <div className="text-xs text-white/60">စုစုပေါင်း ဟောစာတမ်း</div>
@@ -287,7 +302,9 @@ export default function AdminDashboardPage() {
                     <span>
                       ကျသောကတ်များ:{" "}
                       <strong className="text-[#f3dfb6]">
-                        {reading.cards_drawn.map((c) => c.name).join(" · ")}
+                        {reading.cards_drawn.length > 0
+                          ? reading.cards_drawn.map((c) => c.name).join(" · ")
+                          : "ကတ်မရွေးရသေးပါ (ငွေအတည်ပြုပြီးမှ ရွေးမည်)"}
                       </strong>
                     </span>
                     <span>{new Date(reading.created_at).toLocaleString()}</span>

@@ -1,0 +1,75 @@
+import { NextResponse } from "next/server";
+import { supabase, type TarotReadingRecord } from "@/lib/supabase";
+import { buildTarotReading } from "@/lib/tarot-deck";
+
+export async function POST(request: Request) {
+  try {
+    const body = (await request.json()) as {
+      readingId?: string;
+      selectedSlots?: number[];
+    };
+
+    if (!body.readingId || !Array.isArray(body.selectedSlots) || body.selectedSlots.length !== 3) {
+      return NextResponse.json(
+        { error: "ကျေးဇူးပြု၍ ကတ် ၃ ကတ် အတိအကျ ရွေးချယ်ပေးပါ။" },
+        { status: 400 }
+      );
+    }
+
+    const { data, error } = await supabase
+      .from("tarot_readings")
+      .select("*")
+      .eq("id", body.readingId)
+      .maybeSingle();
+
+    if (error || !data) {
+      return NextResponse.json({ error: "ဟောစာတမ်း မတွေ့ရှိပါ။" }, { status: 404 });
+    }
+
+    const existing = data as TarotReadingRecord;
+
+    if (existing.payment_status !== "verified") {
+      return NextResponse.json(
+        { error: "ငွေပေးချေမှု အတည်ပြုပြီးမှသာ ကတ်ရွေးချယ်နိုင်ပါသည်။" },
+        { status: 403 }
+      );
+    }
+
+    // If cards were already drawn for this paid reading, return them as-is
+    if (Array.isArray(existing.cards_drawn) && existing.cards_drawn.length === 3) {
+      return NextResponse.json({ reading: existing });
+    }
+
+    const generated = buildTarotReading({
+      seekerName: existing.seeker_name,
+      category: existing.category,
+      question: existing.question,
+      selectedDeckIndices: body.selectedSlots,
+    });
+
+    const { data: updated, error: updateError } = await supabase
+      .from("tarot_readings")
+      .update({
+        cards_drawn: generated.cards,
+        synthesis: generated.synthesis,
+        action_steps: generated.actionSteps,
+      })
+      .eq("id", existing.id)
+      .select("*")
+      .single();
+
+    if (updateError || !updated) {
+      return NextResponse.json(
+        { error: updateError?.message || "ကတ်ရွေးချယ်မှု သိမ်းဆည်း၍ မရပါ။" },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json({ reading: updated });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Server error" },
+      { status: 500 }
+    );
+  }
+}

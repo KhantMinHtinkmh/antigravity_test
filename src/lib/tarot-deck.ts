@@ -802,6 +802,42 @@ export function generateReadingCode(): string {
   return `ARC-${suffix}`;
 }
 
+export type SpreadType = "one_card" | "three_card";
+
+export const SPREAD_META: Record<
+  SpreadType,
+  {
+    id: SpreadType;
+    title: string;
+    cardCount: 1 | 3;
+    coins: number;
+    amountMmk: number;
+    priceLabel: string;
+    description: string;
+  }
+> = {
+  one_card: {
+    id: "one_card",
+    title: "တစ်ကတ်",
+    cardCount: 1,
+    coins: 2,
+    amountMmk: 5000,
+    priceLabel: "၅,၀၀၀ ကျပ်",
+    description:
+      "ဤတားရော့တစ်ကတ် ဟောစာတမ်းသည် တိုတောင်းသော်လည်း ထိရောက်သော အကြံဉာဏ်နှင့် အဖြေကို တိုက်ရိုက်ပေးစွမ်းသည်။ အခြေအနေကို မြန်မြန်ဆန်ဆန် သုံးသပ်လိုသူများအတွက် အထူးသင့်တော်ပါသည်။",
+  },
+  three_card: {
+    id: "three_card",
+    title: "သုံးကတ်",
+    cardCount: 3,
+    coins: 5,
+    amountMmk: 10000,
+    priceLabel: "၁၀,၀၀၀ ကျပ်",
+    description:
+      "အခြေခံအကြောင်းရင်း၊ လက်ရှိစွမ်းအင်နှင့် ရှေ့ဆက်ရမည့် လမ်းကြောင်းတို့ကို ကတ် ၃ ကတ်ဖြင့် နက်နက်နဲနဲ ဖော်ထုတ်ပေးသည်။ အချစ်ရေး၊ ပညာရေးနှင့် စီးပွားရေး မေးခွန်းများအတွက် အပြည့်စုံဆုံးဖြစ်ပါသည်။",
+  },
+};
+
 export function buildTarotReading(params: {
   seekerName: string;
   category: ReadingCategory;
@@ -814,6 +850,7 @@ export function buildTarotReading(params: {
 } {
   const { seekerName, category, question, selectedDeckIndices } = params;
   const meta = CATEGORY_META[category];
+  const cardCount = selectedDeckIndices.length === 1 ? 1 : 3;
 
   const seed = hashString(`${seekerName}:${category}:${question}:${Date.now()}`);
   const pool = [...MAJOR_ARCANA];
@@ -828,7 +865,7 @@ export function buildTarotReading(params: {
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
 
-  const chosenCards = selectedDeckIndices.slice(0, 3).map((deckSlot, idx) => {
+  const chosenCards = selectedDeckIndices.slice(0, cardCount).map((deckSlot, idx) => {
     const card = pool[(deckSlot + idx * 3) % pool.length];
     const upright = nextRand() > 0.24;
     return {
@@ -839,13 +876,50 @@ export function buildTarotReading(params: {
       archetype: card.archetype,
       motif: card.motif,
       upright,
-      position: meta.positions[idx],
+      position: cardCount === 1 ? "အဓိက သတင်းစကား" : meta.positions[idx],
       keywords: upright ? card.keywords.upright : card.keywords.reversed,
       meaning: upright
         ? card.interpretations[category].upright
         : card.interpretations[category].reversed,
     };
   });
+
+  const firstName = seekerName.trim() || "မိတ်ဆွေ";
+
+  if (cardCount === 1) {
+    const c1 = chosenCards[0];
+    const synthesis =
+      `${firstName} ၏ ${meta.label} မေးခွန်းအတွက် ကျလာသော အဓိကကတ်မှာ ${c1.name}${c1.upright ? "" : " (အပြောင်းပြန်)"} ဖြစ်ပါတယ်။ ` +
+      `ဤကတ်သည် "${c1.keywords[0]}" နှင့် "${c1.keywords[1]}" တို့ကို အဓိကညွှန်ပြနေပြီး ${
+        c1.upright
+          ? "လက်ရှိအချိန်တွင် ရှင်းလင်းသော ဦးတည်ချက်နှင့် အခွင့်အလမ်းကောင်းများ ပွင့်လင်းနေကြောင်း ဖော်ပြနေပါတယ်။"
+          : "အလျင်စလို မဆုံးဖြတ်မီ စိတ်အေးအေးထား၍ ပြန်လည်သုံးသပ်ရန် သတိပေးနေပါတယ်။"
+      }`;
+
+    const oneCardActions: Record<ReadingCategory, string[]> = {
+      love: [
+        `${c1.name} ၏ စွမ်းအင်အတိုင်း ကိုယ့်ခံစားချက်ကို ရိုးသားတည်ငြိမ်စွာ ဖော်ပြပါ။`,
+        `စကားလုံးထက် လက်တွေ့ဂရုစိုက်မှုနှင့် နားထောင်ပေးမှုကို ဦးစားပေးပါ။`,
+        `ယခုအပတ်အတွင်း စိတ်ရှုပ်ထွေးမှုများကို ခဏချထားပြီး ကိုယ့်နှလုံးသားအသံကို နားထောင်ပါ။`,
+      ],
+      education: [
+        `${c1.name} ညွှန်ပြသည့်အတိုင်း အရေးကြီးဆုံး ဘာသာရပ်တစ်ခုကို နေ့စဉ် အာရုံစိုက်လေ့လာပါ။`,
+        `မရှင်းလင်းသေးသော အပိုင်းများကို ချက်ချင်းမှတ်စုထုတ်ပြီး ပြန်လည်စစ်ဆေးပါ။`,
+        `ကိုယ့်ကိုယ်ကိုယ် ယုံကြည်မှုအပြည့်ဖြင့် သတ်မှတ်ထားသော ပန်းတိုင်သို့ ဆက်လျှောက်ပါ။`,
+      ],
+      business: [
+        `${c1.name} ၏ အားသာချက်အတိုင်း ဝင်ငွေနှင့် တန်ဖိုးအရှိဆုံး လုပ်ငန်းအပိုင်းကို အာရုံစိုက်ပါ။`,
+        `အရေးကြီးသော ဆုံးဖြတ်ချက်မချမီ ကိန်းဂဏန်းနှင့် အချက်အလက်များကို သေချာစစ်ဆေးပါ။`,
+        `လာမည့် ၇ ရက်အတွင်း လက်တွေ့ကျသော ခြေလှမ်းသစ်တစ်ခုကို စတင်အကောင်အထည်ဖော်ပါ။`,
+      ],
+    };
+
+    return {
+      cards: chosenCards,
+      synthesis,
+      actionSteps: oneCardActions[category],
+    };
+  }
 
   const [c1, c2, c3] = chosenCards;
   const uprightCount = chosenCards.filter((c) => c.upright).length;
@@ -855,8 +929,6 @@ export function buildTarotReading(params: {
       : uprightCount === 2
         ? "ကောင်းမွန်အားကောင်းနေပြီး အချက်တစ်ခုကိုသာ သတိပြုပြင်ဆင်ရန် ညွှန်ပြနေပါတယ်"
         : "နက်နက်နဲနဲ ပြန်လည်သုံးသပ်ပြီး စိတ်အေးအေးထား၍ ပြန်ညှိယူရန် အကြံပြုနေပါတယ်";
-
-  const firstName = seekerName.trim() || "မိတ်ဆွေ";
 
   const synthesis =
     `${firstName} ၏ ${meta.label} မေးခွန်းအတွက် ကျလာသော ကတ် ၃ ကတ်၏ စုပေါင်းစွမ်းအင်သည် ${energyTone}။ ` +

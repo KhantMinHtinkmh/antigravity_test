@@ -19,25 +19,25 @@ const PAYMENT_ACCOUNTS: Record<
     name: "KBZPay",
     accountName: "Arcana MM Tarot Studio",
     phone: "09-798-442-109",
-    badgeClass: "bg-sky-500/15 text-sky-300 border-sky-400/30",
-    borderClass: "border-sky-400/50 bg-sky-500/[0.07]",
-    note: "KBZPay ဖြင့် ၁၀,၀၀၀ ကျပ် လွှဲပြီး ငွေလွှဲအမှတ်စဉ် နောက်ဆုံး ၆ လုံး သို့မဟုတ် ပြေစာပုံကို ထည့်သွင်းပေးပါ။",
+    badgeClass: "bg-sky-500/15 text-sky-200 border-sky-400/35",
+    borderClass: "border-sky-400/60 bg-sky-500/15",
+    note: "KBZPay ဖြင့် ငွေလွှဲပြီး ငွေလွှဲအမှတ်စဉ် နောက်ဆုံး ၆ လုံး သို့မဟုတ် ပြေစာပုံကို ထည့်သွင်းပေးပါ။",
   },
   WavePay: {
     name: "WavePay",
     accountName: "Arcana MM Tarot Studio",
     phone: "09-798-442-109",
-    badgeClass: "bg-amber-500/15 text-amber-300 border-amber-400/30",
-    borderClass: "border-amber-400/50 bg-amber-500/[0.07]",
-    note: "WavePay ဖြင့် ၁၀,၀၀၀ ကျပ် လွှဲပြီး ငွေလွှဲအတည်ပြု ပြေစာပုံကို အောက်တွင် တင်ပေးပါ။",
+    badgeClass: "bg-amber-400/15 text-amber-200 border-amber-300/35",
+    borderClass: "border-amber-300/60 bg-amber-400/15",
+    note: "WavePay ဖြင့် ငွေလွှဲပြီး ငွေလွှဲအတည်ပြု ပြေစာပုံ သို့မဟုတ် အမှတ်စဉ်ကို ထည့်သွင်းပေးပါ။",
   },
   "AYA Pay": {
     name: "AYA Pay",
     accountName: "Arcana MM Tarot Studio",
     phone: "09-442-881-019",
-    badgeClass: "bg-rose-500/15 text-rose-300 border-rose-400/30",
-    borderClass: "border-rose-400/50 bg-rose-500/[0.07]",
-    note: "AYA Pay ဖြင့် ၁၀,၀၀၀ ကျပ် လွှဲပြီး ငွေလွှဲအမှတ်စဉ်နှင့် ပြေစာပုံကို ထည့်သွင်းပေးပါ။",
+    badgeClass: "bg-rose-400/15 text-rose-200 border-rose-300/35",
+    borderClass: "border-rose-300/60 bg-rose-400/15",
+    note: "AYA Pay ဖြင့် ငွေလွှဲပြီး ငွေလွှဲအမှတ်စဉ်နှင့် ပြေစာပုံကို ထည့်သွင်းပေးပါ။",
   },
 };
 
@@ -54,6 +54,8 @@ export function PaymentPanel({
   onSubmit,
   submitting,
   error,
+  amountLabel = "၁၀,၀၀၀ ကျပ်",
+  spreadLabel = "တားရော့ ၃ ကတ် ဟောစာတမ်း",
 }: {
   value: PaymentFormState;
   onChange: (next: PaymentFormState) => void;
@@ -61,6 +63,8 @@ export function PaymentPanel({
   onSubmit: () => void;
   submitting: boolean;
   error: string | null;
+  amountLabel?: string;
+  spreadLabel?: string;
 }) {
   const [copied, setCopied] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -90,30 +94,27 @@ export function PaymentPanel({
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-white/10">
         <div>
-          <span className="text-xs font-medium text-[#e2c285]">
-            အဆင့် ၃ / ၃ · ငွေပေးချေမှု
+          <span className="text-[11px] font-medium text-[#cbb6e3]">
+            ငွေပေးချေမှု အတည်ပြုရန်
           </span>
-          <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#f7f3ea] mt-1 leading-snug">
-            ၁၀,၀၀၀ ကျပ် ငွေလွှဲပြီး ဟောစာတမ်းဖွင့်ရန်
-          </h2>
+          <h3 className="text-base font-semibold text-white mt-0.5">
+            {spreadLabel}
+          </h3>
         </div>
-        <div className="inline-flex items-center gap-2.5 self-start sm:self-auto px-4 py-2.5 rounded-2xl bg-[#e2c285]/12 border border-[#e2c285]/35">
-          <Sparkles className="w-4 h-4 text-[#e2c285]" />
-          <div className="leading-tight">
-            <div className="text-[11px] text-[#e2c285]/80">တားရော့ ၃ ကတ် ဟောစာတမ်း</div>
-            <div className="text-lg font-bold text-[#f8ecd2]">၁၀,၀၀၀ ကျပ်</div>
-          </div>
+        <div className="px-3.5 py-1.5 rounded-xl bg-[#573a70] border border-[#b99cd6]/25 text-right shrink-0">
+          <div className="text-[10px] text-[#d9c7ed]">ကျသင့်ငွေ</div>
+          <div className="text-sm font-bold text-[#fae59c]">{amountLabel}</div>
         </div>
       </div>
 
       <div>
-        <label className="block text-xs font-medium text-white/65 mb-2.5">
+        <label className="block text-xs font-medium text-[#cbb6e3] mb-2">
           ငွေလွှဲမည့် Wallet ကို ရွေးချယ်ပါ
         </label>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-3 gap-2">
           {(["KBZPay", "WavePay", "AYA Pay"] as PaymentMethod[]).map((method) => {
             const active = value.paymentMethod === method;
             const info = PAYMENT_ACCOUNTS[method];
@@ -122,10 +123,10 @@ export function PaymentPanel({
                 key={method}
                 type="button"
                 onClick={() => onChange({ ...value, paymentMethod: method })}
-                className={`py-3 px-3 rounded-xl border text-sm font-semibold transition-all ${
+                className={`py-2.5 px-2 rounded-xl border text-xs font-semibold transition-all ${
                   active
-                    ? `${info.borderClass} text-white shadow-lg`
-                    : "border-white/10 bg-white/[0.02] text-white/65 hover:border-white/25 hover:text-white"
+                    ? `${info.borderClass} text-white shadow-md`
+                    : "border-white/10 bg-[#271835] text-white/65 hover:border-white/25 hover:text-white"
                 }`}
               >
                 {method}
@@ -135,83 +136,41 @@ export function PaymentPanel({
         </div>
       </div>
 
-      <div className="grid md:grid-cols-5 gap-5 items-stretch">
-        <div className="md:col-span-3 rounded-2xl border border-[#e2c285]/20 bg-white/[0.03] p-5 flex flex-col justify-between gap-4">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <span
-                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${activeAccount.badgeClass}`}
-              >
-                {activeAccount.name}
-              </span>
-              <span className="text-xs text-white/55">ချက်ချင်း ကြည့်ရှုနိုင်မည်</span>
-            </div>
-
-            <div>
-              <div className="text-xs text-white/50">အကောင့်အမည်</div>
-              <div className="text-base font-medium text-[#f7f3ea] mt-0.5">
-                {activeAccount.accountName}
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between gap-3 rounded-xl bg-black/35 border border-white/10 px-4 py-3">
-              <div>
-                <div className="text-[11px] text-white/50">ငွေလွှဲရမည့် ဖုန်းနံပါတ်</div>
-                <div className="text-lg font-mono font-semibold tracking-wider text-[#f3dfb6] mt-0.5">
-                  {activeAccount.phone}
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={handleCopy}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#e2c285]/15 hover:bg-[#e2c285]/25 border border-[#e2c285]/30 text-xs font-medium text-[#f3dfb6] transition-colors shrink-0"
-              >
-                {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                {copied ? "ကူးယူပြီး" : "ကူးယူရန်"}
-              </button>
-            </div>
-          </div>
-
-          <p className="text-xs text-white/65 leading-relaxed">{activeAccount.note}</p>
+      <div className="rounded-2xl border border-[#b99cd6]/20 bg-[#271835] p-4 space-y-3">
+        <div className="flex items-center justify-between">
+          <span
+            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${activeAccount.badgeClass}`}
+          >
+            {activeAccount.name}
+          </span>
+          <span className="text-[11px] text-[#cbb6e3]">ချက်ချင်း ကြည့်ရှုနိုင်မည်</span>
         </div>
 
-        <div className="md:col-span-2 rounded-2xl border border-[#e2c285]/20 bg-gradient-to-b from-[#171a2d] to-[#0f111d] p-5 flex flex-col items-center justify-center text-center">
-          <div className="w-28 h-28 rounded-xl bg-[#f7f3ea] p-2.5 shadow-inner flex items-center justify-center">
-            <svg viewBox="0 0 100 100" className="w-full h-full text-[#0b0d17]" fill="currentColor">
-              <rect x="6" y="6" width="26" height="26" rx="3" fill="none" stroke="currentColor" strokeWidth="6" />
-              <rect x="14" y="14" width="10" height="10" />
-              <rect x="68" y="6" width="26" height="26" rx="3" fill="none" stroke="currentColor" strokeWidth="6" />
-              <rect x="76" y="14" width="10" height="10" />
-              <rect x="6" y="68" width="26" height="26" rx="3" fill="none" stroke="currentColor" strokeWidth="6" />
-              <rect x="14" y="76" width="10" height="10" />
-              <rect x="42" y="10" width="8" height="8" />
-              <rect x="42" y="26" width="8" height="8" />
-              <rect x="52" y="18" width="8" height="16" />
-              <rect x="10" y="42" width="16" height="8" />
-              <rect x="34" y="42" width="14" height="14" />
-              <rect x="56" y="42" width="12" height="8" />
-              <rect x="76" y="42" width="16" height="8" />
-              <rect x="42" y="64" width="8" height="12" />
-              <rect x="56" y="58" width="14" height="14" />
-              <rect x="76" y="60" width="8" height="22" />
-              <rect x="44" y="84" width="24" height="8" />
-              <rect x="86" y="78" width="8" height="14" />
-            </svg>
+        <div className="flex items-center justify-between gap-2 rounded-xl bg-[#1b1124] border border-white/10 px-3.5 py-2.5">
+          <div className="min-w-0">
+            <div className="text-[10px] text-[#b99cd6]">{activeAccount.accountName}</div>
+            <div className="text-sm font-mono font-semibold tracking-wider text-[#fae59c] mt-0.5">
+              {activeAccount.phone}
+            </div>
           </div>
-          <span className="mt-3 text-xs font-semibold text-[#f3dfb6]">
-            {activeAccount.name} · ၁၀,၀၀၀ ကျပ်
-          </span>
-          <span className="text-[11px] text-white/55 mt-0.5">
-            QR စကန်ဖတ်၍ သို့မဟုတ် ဖုန်းနံပါတ်သို့ လွှဲပါ
-          </span>
+          <button
+            type="button"
+            onClick={handleCopy}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#573a70] hover:bg-[#694885] text-[11px] font-medium text-white transition-colors shrink-0"
+          >
+            {copied ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Copy className="w-3.5 h-3.5" />}
+            {copied ? "ကူးပြီး" : "ကူးယူ"}
+          </button>
         </div>
+
+        <p className="text-[11px] text-[#b9a5cf] leading-relaxed">{activeAccount.note}</p>
       </div>
 
-      <div className="grid sm:grid-cols-2 gap-4">
+      <div className="space-y-3">
         <div>
           <label
             htmlFor="transaction-ref"
-            className="block text-xs font-medium text-white/70 mb-2"
+            className="block text-xs font-medium text-[#cbb6e3] mb-1.5"
           >
             ငွေလွှဲအမှတ်စဉ် (နောက်ဆုံး ၆ လုံး) *
           </label>
@@ -221,24 +180,24 @@ export function PaymentPanel({
             value={value.transactionRef}
             onChange={(e) => onChange({ ...value, transactionRef: e.target.value })}
             placeholder="ဥပမာ - 482910"
-            className="w-full rounded-xl bg-black/40 border border-white/15 px-4 py-3 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#e2c285]"
+            className="w-full rounded-xl bg-[#1b1124] border border-[#b99cd6]/25 px-3.5 py-2.5 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#f2cf66]"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-white/70 mb-2">
-            ငွေလွှဲပြေစာ ပုံတင်ရန် (ရွေးချယ်နိုင်သည် · အများဆုံး 5MB)
+          <label className="block text-xs font-medium text-[#cbb6e3] mb-1.5">
+            ငွေလွှဲပြေစာ ပုံတင်ရန် (ရွေးချယ်နိုင်သည် · 5MB)
           </label>
           {previewUrl ? (
-            <div className="flex items-center justify-between gap-3 rounded-xl bg-black/40 border border-[#e2c285]/40 px-3 py-2">
-              <div className="flex items-center gap-3 min-w-0">
+            <div className="flex items-center justify-between gap-3 rounded-xl bg-[#1b1124] border border-[#f2cf66]/40 px-3 py-2">
+              <div className="flex items-center gap-2.5 min-w-0">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={previewUrl}
                   alt="ငွေလွှဲပြေစာ နမူနာ"
-                  className="w-10 h-10 rounded-lg object-cover border border-white/15 shrink-0"
+                  className="w-9 h-9 rounded-lg object-cover border border-white/15 shrink-0"
                 />
-                <span className="text-xs text-white/80 truncate">
+                <span className="text-xs text-white/85 truncate">
                   {value.receiptFile?.name}
                 </span>
               </div>
@@ -252,8 +211,8 @@ export function PaymentPanel({
               </button>
             </div>
           ) : (
-            <label className="flex items-center justify-center gap-2.5 w-full rounded-xl bg-black/40 border border-dashed border-white/20 hover:border-[#e2c285]/60 px-4 py-3 text-sm text-white/70 hover:text-[#f3dfb6] cursor-pointer transition-colors">
-              <ImagePlus className="w-4 h-4 text-[#e2c285]" />
+            <label className="flex items-center justify-center gap-2 w-full rounded-xl bg-[#1b1124] border border-dashed border-[#b99cd6]/30 hover:border-[#f2cf66]/60 px-4 py-2.5 text-xs text-[#d6c4ea] hover:text-[#fae59c] cursor-pointer transition-colors">
+              <ImagePlus className="w-4 h-4 text-[#f2cf66]" />
               <span>ငွေလွှဲပြေစာ ပုံရွေးရန်</span>
               <input
                 type="file"
@@ -274,42 +233,42 @@ export function PaymentPanel({
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-400/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
+        <div className="rounded-xl border border-rose-400/40 bg-rose-500/15 px-3.5 py-2.5 text-xs text-rose-200">
           {error}
         </div>
       )}
 
-      <div className="flex items-center gap-2 text-xs text-white/60 leading-relaxed">
-        <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+      <div className="flex items-center gap-2 text-[11px] text-[#b9a5cf] leading-relaxed">
+        <ShieldCheck className="w-4 h-4 text-emerald-300 shrink-0" />
         <span>
-          သင့်ဟောစာတမ်းကို ကိုယ်ပိုင်ကုဒ်နံပါတ်ဖြင့် လုံခြုံစွာ သိမ်းဆည်းပေးထားမည်ဖြစ်၍ အချိန်မရွေး ပြန်လည်ကြည့်ရှုနိုင်ပါသည်။
+          သင့်ဟောစာတမ်းကို ကိုယ်ပိုင်ကုဒ်နံပါတ်ဖြင့် လုံခြုံစွာ သိမ်းဆည်းပေးထားပါမည်။
         </span>
       </div>
 
-      <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
+      <div className="flex items-center gap-2.5 pt-1">
         <button
           type="button"
           onClick={onBack}
           disabled={submitting}
-          className="px-5 py-3 rounded-xl border border-white/15 text-sm font-medium text-white/75 hover:text-white hover:border-white/30 transition-colors"
+          className="px-4 py-3 rounded-xl border border-white/15 bg-[#271835] text-xs font-medium text-white/80 hover:text-white transition-colors"
         >
-          ကတ်ရွေးရန် ပြန်သွားမည်
+          နောက်သို့
         </button>
         <button
           type="button"
           onClick={onSubmit}
           disabled={submitting}
-          className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-gradient-to-r from-[#e2c285] via-[#f0d59d] to-[#c99c52] text-[#0b0d17] text-sm font-bold shadow-[0_10px_35px_rgba(226,194,133,0.28)] hover:brightness-105 disabled:opacity-60 transition-all"
+          className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-[#f2cf66] via-[#f7dc84] to-[#d9a73b] text-[#1b1124] text-xs font-bold shadow-[0_8px_24px_rgba(242,207,102,0.28)] hover:brightness-105 disabled:opacity-60 transition-all"
         >
           {submitting ? (
             <>
               <UploadCloud className="w-4 h-4 animate-bounce" />
-              ဟောစာတမ်း ပြင်ဆင်နေပါသည်...
+              ပြင်ဆင်နေပါသည်...
             </>
           ) : (
             <>
               <Sparkles className="w-4 h-4" />
-              ၁၀,၀၀၀ ကျပ် အတည်ပြုပြီး ဟောစာတမ်း ကြည့်ရှုရန်
+              {amountLabel} အတည်ပြုပြီး ဖွင့်ကြည့်ရန်
             </>
           )}
         </button>

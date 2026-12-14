@@ -134,6 +134,142 @@ export function MotifGlyph({ motif, className = "w-20 h-20" }: { motif: string; 
   }
 }
 
+export function GoldCoinIcon({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 32 32" className={className} fill="none" aria-hidden="true">
+      <defs>
+        <radialGradient id="coinGrad" cx="32%" cy="28%" r="72%">
+          <stop offset="0%" stopColor="#FFF6C8" />
+          <stop offset="48%" stopColor="#F0C65A" />
+          <stop offset="100%" stopColor="#BA7F20" />
+        </radialGradient>
+        <linearGradient id="coinRim" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#FFEFA8" />
+          <stop offset="100%" stopColor="#9C6514" />
+        </linearGradient>
+      </defs>
+      <circle cx="16" cy="16" r="14.5" fill="url(#coinGrad)" stroke="url(#coinRim)" strokeWidth="1.5" />
+      <circle cx="16" cy="16" r="10.8" stroke="#FFF4BE" strokeOpacity="0.65" strokeWidth="1" />
+      {/* Crescent moon & star inside coin */}
+      <path
+        d="M17.8 10.6a5.4 5.4 0 1 0 3.2 9.4 4.3 4.3 0 1 1-3.2-9.4Z"
+        fill="#FFF7D6"
+        fillOpacity="0.92"
+      />
+      <path
+        d="M20.6 12.2l.65 1.5 1.5.65-1.5.65-.65 1.5-.65-1.5-1.5-.65 1.5-.65.65-1.5Z"
+        fill="#FFF7D6"
+      />
+    </svg>
+  );
+}
+
+export function OrnateMandalaCard({ className = "w-24 h-36" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 140 220"
+      className={className}
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="mandalaCardBg" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#653896" />
+          <stop offset="50%" stopColor="#4A2473" />
+          <stop offset="100%" stopColor="#351858" />
+        </linearGradient>
+        <radialGradient id="mandalaGlow" cx="50%" cy="50%" r="52%">
+          <stop offset="0%" stopColor="#D6B4FF" stopOpacity="0.35" />
+          <stop offset="100%" stopColor="#4A2473" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      {/* Crisp white/lavender card border */}
+      <rect x="2" y="2" width="136" height="216" rx="11" fill="#F4ECFF" />
+      <rect x="7" y="7" width="126" height="206" rx="7" fill="url(#mandalaCardBg)" />
+      <rect x="7" y="7" width="126" height="206" rx="7" fill="url(#mandalaGlow)" />
+      {/* Inner decorative frames */}
+      <rect x="12" y="12" width="116" height="196" rx="4" stroke="#E9DAFF" strokeOpacity="0.82" strokeWidth="1.2" />
+      <rect x="16" y="16" width="108" height="188" rx="3" stroke="#D5B8FF" strokeOpacity="0.45" strokeWidth="0.8" />
+
+      {/* Top medallion (sun/moon orb) */}
+      <circle cx="70" cy="40" r="14" stroke="#F1E5FF" strokeOpacity="0.85" strokeWidth="1" />
+      <circle cx="70" cy="40" r="9.5" stroke="#E2CAFF" strokeOpacity="0.55" strokeWidth="0.8" strokeDasharray="2 2" />
+      <path d="M72.5 34.5a5.8 5.8 0 1 0 2.5 10 4.6 4.6 0 1 1-2.5-10Z" fill="#F4ECFF" fillOpacity="0.88" />
+      <circle cx="38" cy="34" r="2.2" fill="#E9DAFF" fillOpacity="0.8" />
+      <circle cx="102" cy="34" r="2.2" fill="#E9DAFF" fillOpacity="0.8" />
+
+      {/* Bottom medallion */}
+      <circle cx="70" cy="180" r="14" stroke="#F1E5FF" strokeOpacity="0.85" strokeWidth="1" />
+      <circle cx="70" cy="180" r="9.5" stroke="#E2CAFF" strokeOpacity="0.55" strokeWidth="0.8" strokeDasharray="2 2" />
+      <path d="M70 172l2.1 5.9 5.9 2.1-5.9 2.1-2.1 5.9-2.1-5.9-5.9-2.1 5.9-2.1 2.1-5.9Z" fill="#F4ECFF" fillOpacity="0.9" />
+      <circle cx="38" cy="186" r="2.2" fill="#E9DAFF" fillOpacity="0.8" />
+      <circle cx="102" cy="186" r="2.2" fill="#E9DAFF" fillOpacity="0.8" />
+
+      {/* Central intricate mandala rosette */}
+      <circle cx="70" cy="110" r="44" stroke="#F4ECFF" strokeOpacity="0.88" strokeWidth="1.2" />
+      <circle cx="70" cy="110" r="38" stroke="#D9BEFF" strokeOpacity="0.6" strokeWidth="0.8" strokeDasharray="3 2.5" />
+      <circle cx="70" cy="110" r="28" stroke="#F4ECFF" strokeOpacity="0.78" strokeWidth="1" />
+      <circle cx="70" cy="110" r="16" stroke="#E9DAFF" strokeOpacity="0.8" strokeWidth="0.9" />
+      <circle cx="70" cy="110" r="5" fill="#F4ECFF" fillOpacity="0.92" />
+
+      {/* 8-point star petals */}
+      <path
+        d="M70 68L77 103L112 110L77 117L70 152L63 117L28 110L63 103L70 68Z"
+        stroke="#F4ECFF"
+        strokeOpacity="0.9"
+        strokeWidth="1"
+        fill="#D6B4FF"
+        fillOpacity="0.14"
+      />
+      <path
+        d="M40 80L66 104L100 80L76 110L100 140L70 116L40 140L64 110L40 80Z"
+        stroke="#E9DAFF"
+        strokeOpacity="0.65"
+        strokeWidth="0.85"
+      />
+
+      {/* Side sparkle accents */}
+      <circle cx="24" cy="110" r="1.8" fill="#F4ECFF" />
+      <circle cx="116" cy="110" r="1.8" fill="#F4ECFF" />
+      <circle cx="26" cy="64" r="1.3" fill="#D9BEFF" />
+      <circle cx="114" cy="64" r="1.3" fill="#D9BEFF" />
+      <circle cx="26" cy="156" r="1.3" fill="#D9BEFF" />
+      <circle cx="114" cy="156" r="1.3" fill="#D9BEFF" />
+    </svg>
+  );
+}
+
+export function SpreadBannerIllustration({ variant }: { variant: "one_card" | "three_card" }) {
+  if (variant === "one_card") {
+    return (
+      <div className="relative w-full h-[116px] rounded-2xl overflow-hidden spread-banner-bg border border-[#9E75D0]/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="transform rotate-[44deg] translate-y-1 transition-transform duration-500 group-hover:rotate-[40deg] group-hover:scale-105 drop-shadow-[0_10px_24px_rgba(14,5,28,0.65)]">
+            <OrnateMandalaCard className="w-[104px] h-[164px]" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative w-full h-[116px] rounded-2xl overflow-hidden spread-banner-bg border border-[#9E75D0]/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+      <div className="absolute inset-0 flex items-end justify-center gap-0">
+        <div className="transform -rotate-[22deg] translate-y-9 translate-x-3 transition-transform duration-500 group-hover:translate-y-7 drop-shadow-[0_10px_22px_rgba(14,5,28,0.65)]">
+          <OrnateMandalaCard className="w-[82px] h-[130px]" />
+        </div>
+        <div className="transform -rotate-[22deg] translate-y-7 z-10 transition-transform duration-500 group-hover:translate-y-5 drop-shadow-[0_12px_26px_rgba(14,5,28,0.75)]">
+          <OrnateMandalaCard className="w-[82px] h-[130px]" />
+        </div>
+        <div className="transform -rotate-[22deg] translate-y-9 -translate-x-3 transition-transform duration-500 group-hover:translate-y-7 drop-shadow-[0_10px_22px_rgba(14,5,28,0.65)]">
+          <OrnateMandalaCard className="w-[82px] h-[130px]" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function TarotCardBack({
   selected = false,
   badge,
@@ -149,36 +285,20 @@ export function TarotCardBack({
     <button
       type="button"
       onClick={onClick}
-      className={`group relative w-full h-full rounded-2xl overflow-hidden border transition-all duration-300 text-left ${
+      className={`group relative w-full h-full rounded-xl overflow-hidden border transition-all duration-300 text-left ${
         selected
-          ? "border-[#e2c285] shadow-[0_0_28px_rgba(226,194,133,0.35)] -translate-y-2"
-          : "border-[#e2c285]/25 hover:border-[#e2c285]/65 hover:-translate-y-1.5"
-      } bg-gradient-to-b from-[#171a2d] via-[#0e101c] to-[#16192c]`}
+          ? "border-[#f2cf66] shadow-[0_0_24px_rgba(242,207,102,0.45)] -translate-y-1.5 scale-[1.03]"
+          : "border-[#b99cd6]/30 hover:border-[#e6d2ff]/70 hover:-translate-y-1"
+      } bg-[#3d1f66]`}
     >
-      <div className="absolute inset-2 rounded-xl border border-[#e2c285]/25 pointer-events-none" />
-      <div className="absolute inset-3.5 rounded-lg border border-[#e2c285]/12 pointer-events-none" />
-      <div className="relative z-10 flex flex-col items-center justify-center h-full px-2">
-        <svg
-          viewBox="0 0 120 180"
-          className={`${compact ? "w-14 h-20" : "w-24 h-36"} text-[#e2c285]/70 group-hover:text-[#f3dfb6] transition-colors`}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.2"
-        >
-          <circle cx="60" cy="90" r="34" strokeOpacity="0.45" />
-          <circle cx="60" cy="90" r="22" strokeDasharray="3 3" strokeOpacity="0.6" />
-          <path d="M60 32L68 82L104 90L68 98L60 148L52 98L16 90L52 82L60 32Z" />
-          <circle cx="60" cy="20" r="2.5" fill="currentColor" />
-          <circle cx="60" cy="160" r="2.5" fill="currentColor" />
-        </svg>
-        {!compact && (
-          <span className="mt-2 text-[10px] tracking-[0.2em] text-[#e2c285]/70">
-            တားရော့
-          </span>
-        )}
-      </div>
+      <OrnateMandalaCard className="w-full h-full" />
+      {!compact && (
+        <span className="absolute bottom-2 inset-x-0 text-center text-[10px] tracking-[0.18em] text-[#f4ecff]/80 pointer-events-none">
+          တားရော့
+        </span>
+      )}
       {badge && (
-        <div className="absolute top-2.5 right-2.5 z-20 px-2 py-0.5 rounded-full bg-[#e2c285] text-[#090a10] text-[10px] font-bold shadow">
+        <div className="absolute top-1.5 right-1.5 z-20 px-2 py-0.5 rounded-full bg-[#f2cf66] text-[#1b1124] text-[10px] font-bold shadow">
           {badge}
         </div>
       )}
@@ -200,14 +320,14 @@ export function TarotFlipCard({
   const myanmarIndex = ["၁", "၂", "၃"][index] ?? String(index + 1);
   return (
     <div className="flex flex-col items-center">
-      <div className="mb-3 flex items-center gap-2 text-center">
-        <span className="text-xs font-semibold text-[#e2c285]/90">
+      <div className="mb-2.5 flex items-center gap-2 text-center">
+        <span className="text-xs font-semibold text-[#e6d2ff]">
           ကတ် ({myanmarIndex}) · {card.position}
         </span>
       </div>
 
       <div
-        className="tarot-perspective w-full max-w-[265px] aspect-[2/3.25] cursor-pointer"
+        className="tarot-perspective w-full max-w-[230px] aspect-[2/3.15] cursor-pointer"
         onClick={onFlip}
         role="button"
         tabIndex={0}
@@ -221,32 +341,22 @@ export function TarotFlipCard({
       >
         <div className={`tarot-card-inner ${flipped ? "is-flipped" : ""}`}>
           <div className="tarot-card-face">
-            <div className="relative w-full h-full rounded-2xl border border-[#e2c285]/35 bg-gradient-to-b from-[#171a2d] via-[#0e101c] to-[#16192c] shadow-2xl overflow-hidden flex flex-col items-center justify-center p-4">
-              <div className="absolute inset-2.5 rounded-xl border border-[#e2c285]/25" />
-              <div className="absolute inset-4 rounded-lg border border-[#e2c285]/12" />
-              <svg
-                viewBox="0 0 120 180"
-                className="w-28 h-40 text-[#e2c285]/80"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.2"
-              >
-                <circle cx="60" cy="90" r="36" strokeOpacity="0.45" />
-                <circle cx="60" cy="90" r="22" strokeDasharray="3 3" strokeOpacity="0.6" />
-                <path d="M60 28L68 82L106 90L68 98L60 152L52 98L14 90L52 82L60 28Z" />
-              </svg>
-              <span className="mt-3 text-xs font-medium text-[#e2c285]">
-                လှန်ကြည့်ရန် နှိပ်ပါ
-              </span>
+            <div className="relative w-full h-full rounded-2xl overflow-hidden shadow-[0_14px_34px_rgba(10,4,20,0.65)]">
+              <OrnateMandalaCard className="w-full h-full" />
+              <div className="absolute bottom-3 inset-x-0 flex justify-center">
+                <span className="px-3 py-1 rounded-full bg-[#1b1124]/85 border border-[#e6d2ff]/35 text-[11px] font-medium text-[#f4ecff] backdrop-blur-sm">
+                  လှန်ကြည့်ရန် နှိပ်ပါ
+                </span>
+              </div>
             </div>
           </div>
 
           <div className="tarot-card-face tarot-card-front">
-            <div className="relative w-full h-full rounded-2xl border border-[#e2c285]/55 bg-gradient-to-b from-[#1d1f33] via-[#111322] to-[#0b0d17] shadow-[0_18px_50px_rgba(0,0,0,0.65)] overflow-hidden flex flex-col justify-between p-5">
-              <div className="absolute inset-2 rounded-xl border border-[#e2c285]/25 pointer-events-none" />
+            <div className="relative w-full h-full rounded-2xl border border-[#f2cf66]/60 bg-gradient-to-b from-[#3c2359] via-[#26153a] to-[#1a0e29] shadow-[0_18px_45px_rgba(0,0,0,0.65)] overflow-hidden flex flex-col justify-between p-4">
+              <div className="absolute inset-2 rounded-xl border border-[#e6d2ff]/25 pointer-events-none" />
 
-              <div className="relative z-10 flex items-center justify-between text-xs text-[#e2c285]/90">
-                <span className="font-mono">{card.numeral}</span>
+              <div className="relative z-10 flex items-center justify-between text-[11px] text-[#f2cf66]">
+                <span className="font-mono font-semibold">{card.numeral}</span>
                 <span>{card.element}</span>
               </div>
 
@@ -255,25 +365,25 @@ export function TarotFlipCard({
                   card.upright ? "" : "rotate-180"
                 }`}
               >
-                <div className="p-4 rounded-full bg-[#e2c285]/[0.06] border border-[#e2c285]/25 text-[#f3dfb6] shadow-[0_0_35px_rgba(226,194,133,0.18)]">
-                  <MotifGlyph motif={card.motif} className="w-20 h-20" />
+                <div className="p-3.5 rounded-full bg-[#6d459e]/30 border border-[#e6d2ff]/30 text-[#fae59c] shadow-[0_0_32px_rgba(185,156,214,0.28)]">
+                  <MotifGlyph motif={card.motif} className="w-16 h-16" />
                 </div>
               </div>
 
               <div className="relative z-10 text-center">
                 <span
-                  className={`inline-block mb-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                  className={`inline-block mb-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${
                     card.upright
-                      ? "bg-[#e2c285]/15 text-[#f3dfb6] border border-[#e2c285]/30"
-                      : "bg-amber-500/15 text-amber-200 border border-amber-400/30"
+                      ? "bg-[#f2cf66]/15 text-[#fae59c] border border-[#f2cf66]/35"
+                      : "bg-rose-400/15 text-rose-200 border border-rose-300/35"
                   }`}
                 >
                   {card.upright ? "အတည့်" : "အပြောင်းပြန်"}
                 </span>
-                <h3 className="font-serif text-lg font-semibold text-[#f7f3ea] leading-snug">
+                <h3 className="font-serif text-base font-semibold text-[#f8f5fc] leading-snug">
                   {card.name}
                 </h3>
-                <p className="text-[11px] text-[#e2c285]/75 mt-0.5 leading-snug">
+                <p className="text-[11px] text-[#cbb6e3] mt-0.5 leading-snug">
                   {card.archetype}
                 </p>
               </div>
