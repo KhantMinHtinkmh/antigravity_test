@@ -10,6 +10,7 @@ export const SPREAD_META: Record<
     id: SpreadType;
     title: string;
     cardCount: 1 | 3;
+    coins: 5 | 10;
     amountMmk: number;
     priceLabel: string;
     shortPrice: string;
@@ -20,9 +21,10 @@ export const SPREAD_META: Record<
     id: "one_card",
     title: "တစ်ကတ်",
     cardCount: 1,
+    coins: 5,
     amountMmk: 5000,
     priceLabel: "၅,၀၀၀ ကျပ်",
-    shortPrice: "5,000 Ks",
+    shortPrice: "5 Coins",
     description:
       "ဤတားရော့တစ်ကတ် ဟောစာတမ်းသည် တိုတောင်းသော်လည်း ထိရောက်သော အကြံဉာဏ်နှင့် အဖြေကို တိုက်ရိုက်ပေးစွမ်းသည်။ အခြေအနေကို မြန်မြန်ဆန်ဆန် သုံးသပ်လိုသူများအတွက် အထူးသင့်တော်ပါသည်။",
   },
@@ -30,13 +32,71 @@ export const SPREAD_META: Record<
     id: "three_card",
     title: "သုံးကတ်",
     cardCount: 3,
+    coins: 10,
     amountMmk: 10000,
     priceLabel: "၁၀,၀၀၀ ကျပ်",
-    shortPrice: "10,000 Ks",
+    shortPrice: "10 Coins",
     description:
       "အခြေခံအကြောင်းရင်း၊ လက်ရှိစွမ်းအင်နှင့် ရှေ့ဆက်ရမည့် လမ်းကြောင်းတို့ကို ကတ် ၃ ကတ်ဖြင့် နက်နက်နဲနဲ ဖော်ထုတ်ပေးသည်။ အချစ်ရေး၊ ပညာရေးနှင့် စီးပွားရေး မေးခွန်းများအတွက် အပြည့်စုံဆုံးဖြစ်ပါသည်။",
   },
 };
+
+export interface CoinTopupPack {
+  coins: 5 | 10 | 20 | 50;
+  amountMmk: 5000 | 10000 | 20000 | 50000;
+  priceLabel: string;
+  badge: string;
+  desc: string;
+}
+
+export const COIN_TOPUP_PACKS: CoinTopupPack[] = [
+  {
+    coins: 5,
+    amountMmk: 5000,
+    priceLabel: "၅,၀၀၀ ကျပ်",
+    badge: "တစ်ကတ် ၁ ကြိမ်",
+    desc: "တစ်ကတ် ဟောစာတမ်း ၁ ကြိမ် ချက်ချင်းဖွင့်ကြည့်နိုင်သည်",
+  },
+  {
+    coins: 10,
+    amountMmk: 10000,
+    priceLabel: "၁၀,၀၀၀ ကျပ်",
+    badge: "လူကြိုက်များ",
+    desc: "သုံးကတ် ၁ ကြိမ် (သို့) တစ်ကတ် ၂ ကြိမ် ချက်ချင်းဖွင့်နိုင်သည်",
+  },
+  {
+    coins: 20,
+    amountMmk: 20000,
+    priceLabel: "၂၀,၀၀၀ ကျပ်",
+    badge: "အကြိမ်များစွာ",
+    desc: "သုံးကတ် ၂ ကြိမ် (သို့) တစ်ကတ် ၄ ကြိမ် စောင့်ဆိုင်းရန်မလို",
+  },
+  {
+    coins: 50,
+    amountMmk: 50000,
+    priceLabel: "၅၀,၀၀၀ ကျပ်",
+    badge: "VIP",
+    desc: "အချိန်မရွေး စိတ်ကြိုက် တားရော့မေးမြန်းနိုင်ရန်",
+  },
+];
+
+export function generateWalletId(): string {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let suffix = "";
+  for (let i = 0; i < 6; i++) {
+    suffix += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return `MK-${suffix}`;
+}
+
+export function generateTopupCode(): string {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let suffix = "";
+  for (let i = 0; i < 6; i++) {
+    suffix += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return `TOP-${suffix}`;
+}
 
 export function getExpectedCardCount(amountMmk: number): 1 | 3 {
   return amountMmk <= 5000 ? 1 : 3;

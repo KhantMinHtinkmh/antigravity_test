@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
-import { supabase, type TarotReadingRecord } from "@/lib/supabase";
+import { supabase, type CoinTopupRecord, type TarotReadingRecord } from "@/lib/supabase";
 import {
+  buildTopupVerifyKeyboard,
   buildVerifyKeyboard,
   formatPaymentMessage,
+  formatTopupMessage,
   getAdminChatId,
   isTelegramConfigured,
   telegramApi,
@@ -10,9 +12,9 @@ import {
 
 export async function POST(request: Request) {
   try {
-    const body = (await request.json()) as { readingId?: string };
-    if (!body.readingId) {
-      return NextResponse.json({ error: "readingId is required" }, { status: 400 });
+    const body = (await request.json()) as { readingId?: string; topupId?: string };
+    if (!body.readingId && !body.topupId) {
+      return NextResponse.json({ error: "readingId or topupId is required" }, { status: 400 });
     }
 
     if (!isTelegramConfigured()) {
@@ -27,6 +29,46 @@ export async function POST(request: Request) {
       });
     }
 
+    // Coin Top-Up Notification
+    if (body.topupId) {
+      const { data, error } = await supabase
+        .from("coin_topups")
+        .select("*")
+        .eq("id", body.topupId)
+        .maybeSingle();
+
+      if (error || !data) {
+        return NextResponse.json({ error: "Top-up not found" }, { status: 404 });
+      }
+
+      const topup = data as CoinTopupRecord;
+      const messageText = formatTopupMessage(topup);
+      const reply_markup = buildTopupVerifyKeyboard(topup.id, topup.coins);
+
+      if (topup.receipt_url) {
+        const photoRes = await telegramApi("sendPhoto", {
+          chat_id: adminChatId,
+          photo: topup.receipt_url,
+          caption: messageText,
+          parse_mode: "HTML",
+          reply_markup,
+        });
+        if (photoRes.ok) {
+          return NextResponse.json({ sent: true, type: "photo" });
+        }
+      }
+
+      const msgRes = await telegramApi("sendMessage", {
+        chat_id: adminChatId,
+        text: topup.receipt_url ? `${messageText}\n\n📎 ပြေစာပုံ: ${topup.receipt_url}` : messageText,
+        parse_mode: "HTML",
+        reply_markup,
+      });
+
+      return NextResponse.json({ sent: msgRes.ok, description: msgRes.description });
+    }
+
+    // Direct Reading Payment Notification
     const { data, error } = await supabase
       .from("tarot_readings")
       .select("*")

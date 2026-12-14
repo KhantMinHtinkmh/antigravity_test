@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import { Check, Copy, ImagePlus, Send, ShieldCheck, UploadCloud, X } from "lucide-react";
 import type { PaymentMethod } from "@/lib/supabase";
 
+export const ACTIVE_PAYMENT_METHODS: PaymentMethod[] = ["KBZPay", "AYA Pay"];
+
 export const PAYMENT_ACCOUNTS: Record<
   PaymentMethod,
   {
@@ -17,27 +19,27 @@ export const PAYMENT_ACCOUNTS: Record<
 > = {
   KBZPay: {
     name: "KBZPay",
-    accountName: "May Kyi (မေးကြည့်) Tarot",
-    phone: "09-798-442-109",
+    accountName: "Khant Min Htin",
+    phone: "09-444-988-888",
     badgeClass: "bg-sky-500/15 text-sky-200 border-sky-400/35",
     borderClass: "border-sky-400/60 bg-sky-500/15",
-    note: "KBZPay ဖြင့် ငွေလွှဲပြီး ငွေလွှဲအမှတ်စဉ် နောက်ဆုံး ၆ လုံး သို့မဟုတ် ပြေစာပုံကို တင်ပေးပါ။",
+    note: "KBZPay (Khant Min Htin · 09444988888) သို့ ငွေလွှဲပြီး ငွေလွှဲအမှတ်စဉ် နောက်ဆုံး ၆ လုံး သို့မဟုတ် ပြေစာပုံကို တင်ပေးပါ။",
   },
   WavePay: {
     name: "WavePay",
-    accountName: "May Kyi (မေးကြည့်) Tarot",
-    phone: "09-798-442-109",
+    accountName: "Khant Min Htin",
+    phone: "09-444-988-888",
     badgeClass: "bg-amber-400/15 text-amber-200 border-amber-300/35",
     borderClass: "border-amber-300/60 bg-amber-400/15",
-    note: "WavePay ဖြင့် ငွေလွှဲပြီး ငွေလွှဲအတည်ပြု ပြေစာပုံ သို့မဟုတ် အမှတ်စဉ်ကို ထည့်သွင်းပေးပါ။",
+    note: "လက်ရှိ KBZPay နှင့် AYA Pay ဖြင့်သာ လက်ခံပါသည်။",
   },
   "AYA Pay": {
     name: "AYA Pay",
-    accountName: "May Kyi (မေးကြည့်) Tarot",
-    phone: "09-442-881-019",
+    accountName: "Khant Min Htin",
+    phone: "09-666-988-888",
     badgeClass: "bg-rose-400/15 text-rose-200 border-rose-300/35",
     borderClass: "border-rose-300/60 bg-rose-400/15",
-    note: "AYA Pay ဖြင့် ငွေလွှဲပြီး ငွေလွှဲအမှတ်စဉ်နှင့် ပြေစာပုံကို ထည့်သွင်းပေးပါ။",
+    note: "AYA Pay (Khant Min Htin · 09666988888) သို့ ငွေလွှဲပြီး ငွေလွှဲအမှတ်စဉ်နှင့် ပြေစာပုံကို ထည့်သွင်းပေးပါ။",
   },
 };
 
@@ -114,8 +116,8 @@ export function PaymentPanel({
         <label className="block text-xs font-medium text-[#cbb6e3] mb-2">
           ငွေလွှဲမည့် Wallet ကို ရွေးချယ်ပါ
         </label>
-        <div className="grid grid-cols-3 gap-2">
-          {(["KBZPay", "WavePay", "AYA Pay"] as PaymentMethod[]).map((method) => {
+        <div className="grid grid-cols-2 gap-2">
+          {ACTIVE_PAYMENT_METHODS.map((method) => {
             const active = value.paymentMethod === method;
             const info = PAYMENT_ACCOUNTS[method];
             return (

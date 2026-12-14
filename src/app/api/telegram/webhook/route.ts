@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
-import { supabase, type TarotReadingRecord } from "@/lib/supabase";
+import { supabase, type CoinTopupRecord, type TarotReadingRecord } from "@/lib/supabase";
 import {
+  buildTopupVerifyKeyboard,
   buildVerifyKeyboard,
   formatPaymentMessage,
+  formatTopupMessage,
   saveAdminChatId,
   telegramApi,
 } from "@/lib/telegram";
@@ -42,7 +44,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true });
   }
 
-  // 1. Handle /start and /pending commands from Admin
   if (update.message?.text) {
     const chatId = String(update.message.chat.id);
     const text = update.message.text.trim();
@@ -55,29 +56,47 @@ export async function POST(request: Request) {
         text:
           `✅ <b>မေးကြည့် (May Kyi) Admin Bot ချိတ်ဆက်ပြီးပါပြီ!</b>\n\n` +
           `သင့် Chat ID: <code>${chatId}</code>\n\n` +
-          `အသုံးပြုသူများ တစ်ကတ် (၅,၀၀၀ ကျပ်) သို့မဟုတ် သုံးကတ် (၁၀,၀၀၀ ကျပ်) ငွေလွှဲတင်လိုက်တိုင်း ဤနေရာသို့ ပြေစာပုံနှင့်တကွ ချက်ချင်းရောက်လာပါမည်။ ` +
-          `<b>Approve</b> နှိပ်လိုက်သည်နှင့် အသုံးပြုသူဘက်တွင် တားရော့ကတ် ရွေးချယ်ခွင့် ချက်ချင်းပွင့်သွားပါမည်။\n\n` +
+          `အသုံးပြုသူများ ဒင်္ဂါးဖြည့်သွင်းမှု (5 / 10 / 20 / 50 Coins) ငွေလွှဲတင်လိုက်တိုင်း ဤနေရာသို့ ပြေစာပုံနှင့်တကွ ချက်ချင်းရောက်လာပါမည်။ ` +
+          `<b>Approve</b> နှိပ်လိုက်သည်နှင့် အသုံးပြုသူ၏ အကောင့်ထဲသို့ ဒင်္ဂါးများ ချက်ချင်းဝင်သွားပြီး စောင့်ဆိုင်းရန်မလိုဘဲ တားရော့ဖွင့်ကြည့်နိုင်ပါမည်။\n\n` +
           `စစ်ဆေးရန် ကျန်ရှိသော ငွေလွှဲများကို ကြည့်ရန် <code>/pending</code> ဟု ပို့နိုင်ပါသည်။`,
       });
       return NextResponse.json({ ok: true });
     }
 
     if (text.startsWith("/pending")) {
-      const { data } = await supabase
-        .from("tarot_readings")
-        .select("*")
-        .eq("payment_status", "pending_verification")
-        .order("created_at", { ascending: false })
-        .limit(5);
+      const [{ data: topupData }, { data: readingData }] = await Promise.all([
+        supabase
+          .from("coin_topups")
+          .select("*")
+          .eq("status", "pending_verification")
+          .order("created_at", { ascending: false })
+          .limit(5),
+        supabase
+          .from("tarot_readings")
+          .select("*")
+          .eq("payment_status", "pending_verification")
+          .order("created_at", { ascending: false })
+          .limit(5),
+      ]);
 
-      const list = (data as TarotReadingRecord[] | null) ?? [];
-      if (list.length === 0) {
+      const topups = (topupData as CoinTopupRecord[] | null) ?? [];
+      const readings = (readingData as TarotReadingRecord[] | null) ?? [];
+
+      if (topups.length === 0 && readings.length === 0) {
         await telegramApi("sendMessage", {
           chat_id: chatId,
           text: "✨ လက်ရှိ စစ်ဆေးရန် ကျန်ရှိသော ငွေပေးချေမှု မရှိပါ။",
         });
       } else {
-        for (const reading of list) {
+        for (const topup of topups) {
+          await telegramApi("sendMessage", {
+            chat_id: chatId,
+            text: formatTopupMessage(topup),
+            parse_mode: "HTML",
+            reply_markup: buildTopupVerifyKeyboard(topup.id, topup.coins),
+          });
+        }
+        for (const reading of readings) {
           await telegramApi("sendMessage", {
             chat_id: chatId,
             text: formatPaymentMessage(reading),
@@ -90,18 +109,93 @@ export async function POST(request: Request) {
     }
   }
 
-  // 2. Handle inline Approve / Reject button taps
   if (update.callback_query?.data) {
     const cq = update.callback_query;
-    const [action, readingId] = (cq.data ?? "").split(":");
+    const [action, entityId] = (cq.data ?? "").split(":");
 
-    if ((action === "approve" || action === "reject") && readingId) {
+    // 1. Coin Top-Up Approve / Reject
+    if ((action === "approve_topup" || action === "reject_topup") && entityId) {
+      let statusBanner = "";
+      let toastText = "";
+
+      if (action === "approve_topup") {
+        const { data, error } = await supabase.rpc("approve_coin_topup", {
+          p_topup_id: entityId,
+        });
+
+        const row = Array.isArray(data) ? data[0] : data;
+        if (error || !row) {
+          console.error("approve_coin_topup RPC failed:", { entityId, error });
+          await telegramApi("answerCallbackQuery", {
+            callback_query_id: cq.id,
+            text: error?.message ? `အမှားဖြစ်ပွားပါသည်: ${error.message}` : "Top-up ရှာမတွေ့ပါ။",
+            show_alert: true,
+          });
+          return NextResponse.json({ ok: true });
+        }
+
+        statusBanner =
+          `\n\n━━━━━━━━━━━━━━\n✅ <b>ဒင်္ဂါးထည့်သွင်းပြီးပါပြီ (+${row.coins} Coins)</b>\n` +
+          `🪪 ${row.wallet_id} · လက်ကျန်အသစ်: <b>${row.new_balance} Coins</b>`;
+        toastText = `✅ +${row.coins} Coins ထည့်သွင်းပြီးပါပြီ (လက်ကျန်: ${row.new_balance})`;
+      } else {
+        const { data, error } = await supabase
+          .from("coin_topups")
+          .update({ status: "rejected", updated_at: new Date().toISOString() })
+          .eq("id", entityId)
+          .select("topup_code, user_name")
+          .maybeSingle();
+
+        if (error || !data) {
+          await telegramApi("answerCallbackQuery", {
+            callback_query_id: cq.id,
+            text: "Top-up ရှာမတွေ့ပါ။",
+            show_alert: true,
+          });
+          return NextResponse.json({ ok: true });
+        }
+
+        statusBanner = `\n\n━━━━━━━━━━━━━━\n❌ <b>ပယ်ဖျက်ပြီးပါပြီ</b> — ${data.user_name} (${data.topup_code})`;
+        toastText = "❌ ဒင်္ဂါးဖြည့်သွင်းမှုကို ပယ်ဖျက်လိုက်ပါပြီ။";
+      }
+
+      await telegramApi("answerCallbackQuery", {
+        callback_query_id: cq.id,
+        text: toastText,
+      });
+
+      if (cq.message) {
+        const chatId = cq.message.chat.id;
+        const messageId = cq.message.message_id;
+        if (cq.message.caption !== undefined) {
+          await telegramApi("editMessageCaption", {
+            chat_id: chatId,
+            message_id: messageId,
+            caption: `${cq.message.caption}${statusBanner}`,
+            parse_mode: "HTML",
+            reply_markup: { inline_keyboard: [] },
+          });
+        } else if (cq.message.text !== undefined) {
+          await telegramApi("editMessageText", {
+            chat_id: chatId,
+            message_id: messageId,
+            text: `${cq.message.text}${statusBanner}`,
+            parse_mode: "HTML",
+            reply_markup: { inline_keyboard: [] },
+          });
+        }
+      }
+      return NextResponse.json({ ok: true });
+    }
+
+    // 2. Direct Reading Payment Approve / Reject (backwards-compatible)
+    if ((action === "approve" || action === "reject") && entityId) {
       const nextStatus = action === "approve" ? "verified" : "rejected";
 
       const { data, error } = await supabase
         .from("tarot_readings")
         .update({ payment_status: nextStatus })
-        .eq("id", readingId)
+        .eq("id", entityId)
         .select("reading_code, seeker_name, payment_status")
         .maybeSingle();
 

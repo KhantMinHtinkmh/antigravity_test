@@ -1,4 +1,4 @@
-import { supabase, type TarotReadingRecord } from "./supabase";
+import { supabase, type CoinTopupRecord, type TarotReadingRecord } from "./supabase";
 import { CATEGORY_META } from "./tarot-deck";
 
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN ?? "";
@@ -92,6 +92,39 @@ export function buildVerifyKeyboard(readingId: string) {
         {
           text: "❌ ပယ်ဖျက်ရန် (Reject)",
           callback_data: `reject:${readingId}`,
+        },
+      ],
+    ],
+  };
+}
+
+export function formatTopupMessage(topup: CoinTopupRecord): string {
+  const lines = [
+    `🪙 <b>ဒင်္ဂါးဖြည့်သွင်းမှု အသစ် — မေးကြည့် (May Kyi)</b>`,
+    ``,
+    `🆔 Top-up Code: <code>${escapeHtml(topup.topup_code)}</code>`,
+    `🪪 Account ID: <code>${escapeHtml(topup.wallet_id)}</code>`,
+    `👤 အမည်: <b>${escapeHtml(topup.user_name)}</b>`,
+    topup.contact_info ? `📞 ဆက်သွယ်ရန်: ${escapeHtml(topup.contact_info)}` : null,
+    `🪙 ဒင်္ဂါးပမာဏ: <b>+${topup.coins} Coins</b>`,
+    `💳 Wallet: <b>${escapeHtml(topup.payment_method)}</b> · <b>${topup.amount_mmk.toLocaleString()} MMK</b>`,
+    `🧾 ငွေလွှဲအမှတ်: <code>${escapeHtml(topup.transaction_ref || "မထည့်ထားပါ")}</code>`,
+  ].filter(Boolean);
+
+  return lines.join("\n");
+}
+
+export function buildTopupVerifyKeyboard(topupId: string, coins: number) {
+  return {
+    inline_keyboard: [
+      [
+        {
+          text: `✅ Approve (+${coins} Coins)`,
+          callback_data: `approve_topup:${topupId}`,
+        },
+        {
+          text: "❌ Reject",
+          callback_data: `reject_topup:${topupId}`,
         },
       ],
     ],

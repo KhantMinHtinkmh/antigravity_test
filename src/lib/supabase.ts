@@ -13,6 +13,31 @@ export const supabase = createClient(
 export type ReadingCategory = "love" | "education" | "business";
 export type PaymentMethod = "KBZPay" | "WavePay" | "AYA Pay";
 export type PaymentStatus = "pending_verification" | "verified" | "rejected";
+export type TopupStatus = "pending_verification" | "approved" | "rejected";
+
+export interface CoinWalletRecord {
+  wallet_id: string;
+  display_name: string;
+  balance: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CoinTopupRecord {
+  id: string;
+  topup_code: string;
+  wallet_id: string;
+  user_name: string;
+  contact_info: string | null;
+  coins: number;
+  amount_mmk: number;
+  payment_method: PaymentMethod;
+  transaction_ref: string | null;
+  receipt_url: string | null;
+  status: TopupStatus;
+  created_at: string;
+  updated_at: string;
+}
 export type TarotArcana = "major" | "minor";
 export type TarotSuit = "wands" | "cups" | "swords" | "pentacles";
 
@@ -31,8 +56,17 @@ export interface DrawnCardRecord {
   meaning: string;
 }
 
+export interface TarotProfileRecord {
+  id: string;
+  email: string;
+  full_name: string | null;
+  role: "user" | "admin";
+  created_at: string;
+}
+
 export interface TarotReadingRecord {
   id: string;
+  user_id?: string | null;
   reading_code: string;
   seeker_name: string;
   birth_date: string | null;
