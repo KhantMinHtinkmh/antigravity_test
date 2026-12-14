@@ -1,0 +1,48 @@
+import { createClient } from "@supabase/supabase-js";
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
+
+export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
+
+export const supabase = createClient(
+  supabaseUrl || "https://placeholder.supabase.co",
+  supabaseAnonKey || "placeholder-key"
+);
+
+export type ReadingCategory = "love" | "education" | "business";
+export type PaymentMethod = "KBZPay" | "WavePay" | "AYA Pay";
+export type PaymentStatus = "pending_verification" | "verified" | "rejected";
+
+export interface DrawnCardRecord {
+  id: number;
+  numeral: string;
+  name: string;
+  element: string;
+  archetype: string;
+  motif: string;
+  upright: boolean;
+  position: string;
+  keywords: string[];
+  meaning: string;
+}
+
+export interface TarotReadingRecord {
+  id: string;
+  reading_code: string;
+  seeker_name: string;
+  contact_info: string | null;
+  category: ReadingCategory;
+  question: string;
+  amount_mmk: number;
+  payment_method: PaymentMethod;
+  transaction_ref: string | null;
+  receipt_url: string | null;
+  payment_status: PaymentStatus;
+  cards_drawn: DrawnCardRecord[];
+  synthesis: string;
+  action_steps: string[];
+  admin_note: string | null;
+  created_at: string;
+  updated_at: string;
+}

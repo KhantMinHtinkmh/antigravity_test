@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  --bg-obsidian: #07080d;
+  --bg-velvet: #10121d;
+  --gold-primary: #e2c285;
+  --gold-soft: #f3dfb6;
+  --text-ivory: #f7f3ea;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-obsidian);
+  color: var(--text-ivory);
+}
+
+body {
+  background-color: var(--bg-obsidian);
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(124, 92, 255, 0.14), transparent 36%),
+    radial-gradient(circle at 82% 18%, rgba(226, 194, 133, 0.11), transparent 34%),
+    radial-gradient(circle at 50% 88%, rgba(56, 189, 248, 0.08), transparent 42%);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* 3D Tarot Card Flip Utilities */
+.tarot-perspective {
+  perspective: 1200px;
+}
+
+.tarot-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+}
+
+.tarot-card-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.tarot-card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.tarot-card-front {
+  transform: rotateY(180deg);
+}
+
+/* Subtle gold hairline glow */
+.glass-panel {
+  background: linear-gradient(
+    180deg,
+    rgba(22, 25, 39, 0.82) 0%,
+    rgba(13, 15, 24, 0.9) 100%
+  );
+  border: 1px solid rgba(226, 194, 133, 0.16);
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(16px);
+}
+
+.gold-shimmer-text {
+  background: linear-gradient(120deg, #f8ecd2 0%, #e2c285 45%, #c99c52 75%, #f5e2ba 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
