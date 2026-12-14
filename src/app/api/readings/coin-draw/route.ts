@@ -2,14 +2,20 @@ import { NextResponse } from "next/server";
 import { supabase, type ReadingCategory, type TarotReadingRecord } from "@/lib/supabase";
 import { generateReadingCode } from "@/lib/tarot-deck";
 import { buildSpreadReading, SPREAD_META, type SpreadType } from "@/lib/spreads";
+import { generateAiBurmeseReading } from "@/lib/ai-tarot";
+
+export const maxDuration = 30;
 
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as {
       walletId?: string;
+      userId?: string | null;
       spread?: SpreadType;
       category?: ReadingCategory;
       seekerName?: string;
+      birthDate?: string | null;
+      zodiacSign?: string | null;
       contactInfo?: string;
       question?: string;
       selectedSlots?: number[];
@@ -63,7 +69,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: spendError.message }, { status: 500 });
     }
 
-    // 2. Generate balanced 50/50 tarot reading immediately (zero waiting!)
+    // 2. Draw authentic 78-card Rider-Waite-Smith cards (also instant fallback)
     const readingCode = generateReadingCode();
     const generated = buildSpreadReading({
       seekerName,
@@ -72,11 +78,34 @@ export async function POST(request: Request) {
       selectedDeckIndices: body.selectedSlots,
     });
 
+    // 3. One-time Gemini 3.8 Flash AI synthesis tailored to the user's question & drawn cards
+    const aiResult = await generateAiBurmeseReading({
+      seekerName,
+      birthDate: body.birthDate ?? null,
+      zodiacSign: body.zodiacSign ?? null,
+      category,
+      question,
+      cards: generated.cards,
+    });
+
+    const finalCards = aiResult
+      ? generated.cards.map((card, idx) => ({
+          ...card,
+          meaning: aiResult.cardMeanings[idx] || card.meaning,
+        }))
+      : generated.cards;
+
+    const finalSynthesis = aiResult?.synthesis || generated.synthesis;
+    const finalActionSteps = aiResult?.actionSteps || generated.actionSteps;
+
     const { data: created, error: insertError } = await supabase
       .from("tarot_readings")
       .insert({
+        user_id: body.userId ?? null,
         reading_code: readingCode,
         seeker_name: seekerName,
+        birth_date: body.birthDate ?? null,
+        zodiac_sign: body.zodiacSign ?? null,
         contact_info: body.contactInfo?.trim() || null,
         category,
         question,
@@ -85,9 +114,9 @@ export async function POST(request: Request) {
         transaction_ref: `COINS-${meta.coins} (${walletId})`,
         receipt_url: null,
         payment_status: "verified",
-        cards_drawn: generated.cards,
-        synthesis: generated.synthesis,
-        action_steps: generated.actionSteps,
+        cards_drawn: finalCards,
+        synthesis: finalSynthesis,
+        action_steps: finalActionSteps,
       })
       .select("*")
       .single();
@@ -108,6 +137,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       reading: created as TarotReadingRecord,
       newBalance: Number(newBalance),
+      aiEnhanced: Boolean(aiResult),
     });
   } catch (err) {
     return NextResponse.json(

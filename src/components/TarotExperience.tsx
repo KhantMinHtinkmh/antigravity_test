@@ -338,6 +338,7 @@ export function TarotExperience() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           walletId,
+          userId: currentUser?.id ?? null,
           spread,
           category,
           seekerName: seekerName.trim(),
