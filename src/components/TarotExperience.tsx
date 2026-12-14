@@ -32,7 +32,7 @@ import {
   type ReadingCategory,
   type TarotReadingRecord,
 } from "@/lib/supabase";
-import { CATEGORY_META } from "@/lib/tarot-deck";
+import { CATEGORY_META, getBurmeseBirthProfile } from "@/lib/tarot-deck";
 import {
   COIN_TOPUP_PACKS,
   generateTopupCode,
@@ -155,9 +155,14 @@ export function TarotExperience() {
   // Reading Form State
   const [category, setCategory] = useState<ReadingCategory>("love");
   const [seekerName, setSeekerName] = useState("");
+  const [birthDate, setBirthDate] = useState("");
+  const [gender, setGender] = useState<"" | "အမျိုးသား" | "အမျိုးသမီး">("");
+  const [lifeContext, setLifeContext] = useState("");
   const [contactInfo, setContactInfo] = useState("");
   const [question, setQuestion] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
+
+  const birthProfile = useMemo(() => getBurmeseBirthProfile(birthDate), [birthDate]);
 
   // Card Draw State
   const [deckOrder, setDeckOrder] = useState<number[]>(() =>
@@ -364,8 +369,16 @@ export function TarotExperience() {
           spread,
           category,
           seekerName: seekerName.trim(),
+          birthDate: birthDate || null,
+          zodiacSign: birthProfile || null,
           contactInfo: contactInfo.trim(),
-          question: question.trim(),
+          question: [
+            question.trim(),
+            gender ? `(${gender})` : "",
+            lifeContext.trim() ? `[${lifeContext.trim()}]` : "",
+          ]
+            .filter(Boolean)
+            .join(" "),
           selectedSlots,
         }),
       });
@@ -859,6 +872,63 @@ export function TarotExperience() {
                         onChange={(e) => setSeekerName(e.target.value)}
                         placeholder="ဥပမာ - စုမြတ်"
                         className="w-full rounded-xl bg-[#261734] border border-[#b99cd6]/20 px-3.5 py-2.5 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#f2cf66]"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <div>
+                        <label htmlFor="birth-date" className="block text-xs font-medium text-[#cbb6e3] mb-1.5">
+                          မွေးနေ့ (နေ့နံ/ရာသီခွင်)
+                        </label>
+                        <input
+                          id="birth-date"
+                          type="date"
+                          value={birthDate}
+                          onChange={(e) => setBirthDate(e.target.value)}
+                          className="w-full rounded-xl bg-[#261734] border border-[#b99cd6]/20 px-3 py-2.5 text-xs text-white focus:outline-none focus:border-[#f2cf66] [color-scheme:dark]"
+                        />
+                      </div>
+                      <div>
+                        <span className="block text-xs font-medium text-[#cbb6e3] mb-1.5">
+                          ကျား / မ (ရွေးချယ်နိုင်)
+                        </span>
+                        <div className="grid grid-cols-2 gap-1.5">
+                          {(["အမျိုးသား", "အမျိုးသမီး"] as const).map((g) => (
+                            <button
+                              key={g}
+                              type="button"
+                              onClick={() => setGender((prev) => (prev === g ? "" : g))}
+                              className={`py-2.5 px-2 rounded-xl border text-[11px] font-medium transition-colors ${
+                                gender === g
+                                  ? "bg-[#432b56] border-[#f2cf66]/60 text-[#fae59c]"
+                                  : "bg-[#261734] border-[#b99cd6]/20 text-[#cbb6e3]"
+                              }`}
+                            >
+                              {g}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    {birthProfile && (
+                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#3e2657] border border-[#f2cf66]/35 text-[11px] font-medium text-[#fae59c]">
+                        <Sparkles className="w-3 h-3" />
+                        <span>{birthProfile}</span>
+                      </div>
+                    )}
+
+                    <div>
+                      <label htmlFor="life-context" className="block text-xs font-medium text-[#cbb6e3] mb-1.5">
+                        လက်ရှိအခြေအနေ (ဥပမာ - တစ်ကိုယ်တည်း / ကျောင်းသား / ကိုယ်ပိုင်လုပ်ငန်း)
+                      </label>
+                      <input
+                        id="life-context"
+                        type="text"
+                        value={lifeContext}
+                        onChange={(e) => setLifeContext(e.target.value)}
+                        placeholder="တားရော့အဖြေ ပိုမိုတိကျစေရန် ထည့်နိုင်သည်"
+                        className="w-full rounded-xl bg-[#261734] border border-[#b99cd6]/20 px-3.5 py-2.5 text-xs text-white placeholder:text-white/30 focus:outline-none focus:border-[#f2cf66]"
                       />
                     </div>
 
