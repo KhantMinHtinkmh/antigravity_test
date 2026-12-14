@@ -8,7 +8,7 @@ export interface AiTarotEnhancement {
   modelUsed: string;
 }
 
-const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 
 function getGeminiApiKey(): string {
   return (
@@ -66,7 +66,7 @@ Instructions:
 5. For "actionSteps", return an array of EXACTLY 3 concrete, practical Burmese next steps (1-2 clear sentences each) tailored specifically to their question and these exact cards.`;
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 14000);
+  const timeout = setTimeout(() => controller.abort(), 22000);
 
   try {
     const res = await fetch(
