@@ -477,21 +477,28 @@ export function TarotExperience() {
 
   return (
     <div className="min-h-screen flex items-center justify-center sm:py-6 sm:px-4">
-      <div className="w-full sm:max-w-[430px] min-h-screen sm:min-h-[820px] sm:max-h-[92vh] bg-[#1b1124] sm:rounded-[38px] sm:border sm:border-[#78539c]/35 sm:shadow-[0_30px_90px_rgba(4,1,12,0.85)] flex flex-col overflow-hidden relative">
-        {/* TOP ROUNDED PURPLE HEADER */}
-        <header className="bg-[#432b56] rounded-b-[26px] px-5 pt-5 pb-4 flex items-center justify-between gap-3 shadow-[0_8px_24px_rgba(12,5,22,0.45)] shrink-0 z-20">
+      <div className="w-full sm:max-w-[430px] min-h-screen sm:min-h-[820px] sm:max-h-[92vh] bg-[#170e22] sm:rounded-[38px] sm:border sm:border-white/12 sm:shadow-[0_32px_90px_rgba(4,1,12,0.88)] flex flex-col overflow-hidden relative">
+        {/* MODERN FROSTED HEADER */}
+        <header className="bg-[#281838]/90 backdrop-blur-xl border-b border-white/10 px-5 pt-5 pb-4 flex items-center justify-between gap-3 shrink-0 z-20">
           <button
             type="button"
             onClick={() => setActiveTab("menu")}
             className="text-left group"
           >
-            <div className="flex items-baseline gap-2">
-              <h1 className="text-[19px] font-semibold tracking-tight text-white leading-snug group-hover:text-[#f4ecff] transition-colors">
-                {headerTitle}
-              </h1>
-              {activeTab === "menu" && (
-                <span className="text-[11px] font-medium text-[#cbb6e3]">May Kyi</span>
-              )}
+            <div className="flex items-center gap-2">
+              <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#f2cf66]/25 to-[#8c52d6]/25 border border-[#f2cf66]/30 flex items-center justify-center text-[#fae59c]">
+                <Sparkles className="w-4 h-4" />
+              </span>
+              <div>
+                <h1 className="text-[17px] font-semibold tracking-tight text-white leading-tight group-hover:text-[#fae59c] transition-colors">
+                  {headerTitle}
+                </h1>
+                {activeTab === "menu" && (
+                  <p className="text-[11px] text-[#baa6d1] leading-none mt-0.5">
+                    ခေတ်မီ တားရော့ဗေဒင်
+                  </p>
+                )}
+              </div>
             </div>
           </button>
 
@@ -501,7 +508,7 @@ export function TarotExperience() {
               setShowLookupForm(true);
               setActiveTab("result");
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-[#593c73] hover:bg-[#694886] border border-white/10 text-xs font-medium text-white transition-colors shrink-0"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/12 text-xs font-medium text-white transition-colors shrink-0"
           >
             <Search className="w-3.5 h-3.5 text-[#fae59c]" />
             <span>ကုဒ်ရှာရန်</span>
@@ -509,60 +516,76 @@ export function TarotExperience() {
         </header>
 
         {/* MAIN SCROLLABLE CONTENT */}
-        <main className="flex-1 overflow-y-auto px-5 pt-5 pb-6 space-y-6">
+        <main className="flex-1 overflow-y-auto px-5 pt-5 pb-6 space-y-5">
           {/* ================= TAB 1: MENU (SPREADS) ================= */}
           {activeTab === "menu" && (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <h2 className="text-[20px] font-semibold text-white tracking-tight">
-                  တားရော့ ဖြန့်ခင်းမှုများ
+            <div className="space-y-5">
+              {/* Clean Intro */}
+              <div className="space-y-1">
+                <h2 className="text-[18px] font-semibold text-white tracking-tight">
+                  ဟောစာတမ်း ရွေးချယ်ရန်
                 </h2>
-                <span className="text-[11px] text-[#cbb6e3]">KBZ · Wave · AYA</span>
+                <p className="text-xs text-[#baa6d1] leading-relaxed">
+                  အချစ်ရေး၊ ပညာရေးနှင့် စီးပွားရေး မေးခွန်းများအတွက် တားရော့ကတ် ၇၈ ကတ်ဖြင့် ဖြေကြားပေးပါသည်။
+                </p>
               </div>
 
-              {(["one_card", "three_card"] as SpreadType[]).map((key) => {
+              {/* Modern Unified Spread Cards */}
+              {(["three_card", "one_card"] as SpreadType[]).map((key) => {
                 const item = SPREAD_META[key];
+                const isRecommended = key === "three_card";
                 return (
-                  <section key={key} className="space-y-3.5">
-                    <div className="grid grid-cols-[118px_1fr] gap-3 items-start">
-                      <div>
-                        <h3 className="text-[15px] font-medium text-white leading-snug">
-                          {item.title}
-                        </h3>
-                        <button
-                          type="button"
-                          onClick={() => startSpread(key)}
-                          className="mt-3 inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-[#54376a] hover:bg-[#65447f] border border-white/10 transition-colors"
-                        >
-                          <Sparkles className="w-3.5 h-3.5 text-[#fae59c] shrink-0" />
-                          <span className="text-xs font-semibold text-[#fae59c] whitespace-nowrap">
-                            {item.priceLabel}
-                          </span>
-                        </button>
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => startSpread(key)}
+                    className={`group block w-full text-left rounded-3xl p-4 border transition-all duration-300 space-y-3.5 ${
+                      isRecommended
+                        ? "bg-gradient-to-b from-[#2c1b3e] to-[#211330] border-[#f2cf66]/35 hover:border-[#f2cf66]/65 shadow-[0_12px_32px_rgba(0,0,0,0.32)]"
+                        : "bg-[#221530]/90 border-white/10 hover:border-white/25"
+                    }`}
+                    aria-label={`${item.title} စတင်ရန်`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2">
+                          <h3 className="text-[15px] font-semibold text-white leading-snug">
+                            {item.title}
+                          </h3>
+                          {isRecommended && (
+                            <span className="px-2 py-0.5 rounded-full bg-[#f2cf66]/15 border border-[#f2cf66]/35 text-[10px] font-semibold text-[#fae59c]">
+                              လူကြိုက်များ
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[12px] leading-[1.65] text-[#c3b1d8]">
+                          {item.description}
+                        </p>
                       </div>
 
-                      <p className="text-[12px] leading-[1.68] text-[#b9a7cc]">
-                        {item.description}
-                      </p>
+                      <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#3e2657] border border-[#f2cf66]/25 text-xs font-bold text-[#fae59c] whitespace-nowrap shrink-0">
+                        {item.priceLabel}
+                      </span>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => startSpread(key)}
-                      className="group block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f2cf66] rounded-2xl"
-                      aria-label={`${item.title} ဟောစာတမ်း စတင်ရန်`}
-                    >
-                      <SpreadBannerIllustration variant={key} />
-                    </button>
-                  </section>
+                    <SpreadBannerIllustration variant={key} />
+
+                    <div className="flex items-center justify-between text-[11px] pt-0.5">
+                      <span className="text-[#a894c0]">KBZPay · WavePay · AYA Pay</span>
+                      <span className="inline-flex items-center gap-1 font-semibold text-[#fae59c] group-hover:translate-x-0.5 transition-transform">
+                        စတင်မေးမြန်းရန်
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </span>
+                    </div>
+                  </button>
                 );
               })}
 
-              {/* Free Daily 1-Card Ritual (78-Card Rider-Waite-Smith Deck) */}
-              <div className="rounded-2xl bg-[#261734] border border-[#f2cf66]/25 p-4 space-y-3">
+              {/* Free Daily 1-Card Pull */}
+              <div className="rounded-3xl bg-[#221530]/85 border border-white/10 p-4 space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-[#432b56] border border-[#f2cf66]/35 flex items-center justify-center text-[#fae59c] shrink-0">
+                    <div className="w-10 h-10 rounded-2xl bg-[#39234f] border border-[#f2cf66]/30 flex items-center justify-center text-[#fae59c] shrink-0">
                       {dailyRevealed ? (
                         <MotifGlyph motif={dailyCard.motif} className="w-6 h-6" />
                       ) : (
@@ -570,38 +593,38 @@ export function TarotExperience() {
                       )}
                     </div>
                     <div className="min-w-0">
-                      <div className="text-[11px] font-semibold text-[#fae59c]">
+                      <div className="text-xs font-semibold text-white">
                         ယနေ့အတွက် အခမဲ့ တားရော့ ၁ ကတ်
                       </div>
-                      <div className="text-[11px] text-[#cbb6e3] truncate mt-0.5">
+                      <div className="text-[11px] text-[#baa6d1] truncate mt-0.5">
                         {dailyRevealed
                           ? `${dailyCard.name} · ${dailyCard.element}`
-                          : "Rider-Waite-Smith ၇၈ ကတ်ထဲမှ ယနေ့စွမ်းအင်"}
+                          : "ယနေ့အတွက် စိတ်နှလုံး လမ်းညွှန်ချက် ဖွင့်ကြည့်ပါ"}
                       </div>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => setDailyRevealed((v) => !v)}
-                    className="px-3 py-1.5 rounded-xl bg-[#54376a] hover:bg-[#664480] border border-white/10 text-[11px] font-semibold text-[#fae59c] shrink-0 transition-colors"
+                    className="px-3.5 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/12 text-[11px] font-semibold text-[#fae59c] shrink-0 transition-colors"
                   >
                     {dailyRevealed ? "ပိတ်ရန်" : "ဖွင့်ကြည့်ရန်"}
                   </button>
                 </div>
 
                 {dailyRevealed && (
-                  <div className="pt-3 border-t border-white/10 space-y-2">
+                  <div className="pt-3 border-t border-white/10 space-y-2.5">
                     <div className="flex flex-wrap gap-1.5">
                       {dailyCard.keywords.upright.map((kw) => (
                         <span
                           key={kw}
-                          className="text-[10px] px-2.5 py-0.5 rounded-full bg-[#432b56] text-[#e8daf7]"
+                          className="text-[10px] px-2.5 py-0.5 rounded-full bg-[#39234f] text-[#efe5fa]"
                         >
                           {kw}
                         </span>
                       ))}
                     </div>
-                    <p className="text-xs text-[#e3d7f0] leading-loose">
+                    <p className="text-xs text-[#e7dcf3] leading-[1.8]">
                       {dailyCard.interpretations[category].upright}
                     </p>
                   </div>
@@ -609,11 +632,11 @@ export function TarotExperience() {
               </div>
 
               {/* Quick Category Pills */}
-              <div className="pt-2 border-t border-white/8">
-                <div className="text-[11px] font-medium text-[#9e89b5] mb-2.5">
-                  မေးမြန်းနိုင်သော ကဏ္ဍများ
+              <div className="pt-1">
+                <div className="text-xs font-medium text-[#baa6d1] mb-2.5">
+                  ကဏ္ဍအလိုက် တိုက်ရိုက်မေးရန်
                 </div>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-3 gap-2.5">
                   {(["love", "education", "business"] as ReadingCategory[]).map((cat) => {
                     const meta = CATEGORY_META[cat];
                     const isSelected = category === cat;
@@ -626,10 +649,10 @@ export function TarotExperience() {
                           setStep("question");
                           setActiveTab("reading");
                         }}
-                        className={`flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border text-[11px] font-medium transition-all ${
+                        className={`flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-2xl border text-[11px] font-medium transition-all ${
                           isSelected
-                            ? "bg-[#432b56] border-[#b99cd6]/45 text-white"
-                            : "bg-[#261734] border-white/8 text-[#cbb6e3] hover:border-[#b99cd6]/30 hover:text-white"
+                            ? "bg-[#39234f] border-[#f2cf66]/45 text-white"
+                            : "bg-[#221530]/80 border-white/8 text-[#cbb6e3] hover:border-white/20 hover:text-white"
                         }`}
                       >
                         {CATEGORY_ICONS[cat]}
@@ -927,8 +950,8 @@ export function TarotExperience() {
                     <span>ငွေပေးချေမှု အတည်ပြုပြီးပါပြီ! စိတ်တည်ငြိမ်စွာ ကတ်ရွေးချယ်ပါ။</span>
                   </div>
 
-                  <div className="rounded-2xl bg-[#432b56]/45 border border-[#f2cf66]/20 px-3.5 py-2.5 text-[11px] text-[#e8daf7] leading-relaxed">
-                    🌿 <strong className="text-[#fae59c]">အာရုံစုစည်းခြင်း (Grounding Ritual):</strong> ကတ်မရွေးမီ အသက်ပြင်းပြင်း ၃ ကြိမ် ရှူသွင်းပြီး မေးခွန်းကို စိတ်ထဲငြိမ်သက်စွာ အာရုံပြုပါ။
+                  <div className="rounded-2xl bg-[#341f48]/65 border border-[#f2cf66]/20 px-4 py-3 text-xs text-[#e8daf7] leading-relaxed">
+                    🌿 ကတ်မရွေးမီ အသက်ပြင်းပြင်း ၃ ကြိမ် ရှူသွင်းပြီး သင့်မေးခွန်းကို စိတ်ထဲငြိမ်သက်စွာ အာရုံပြုပါ။
                   </div>
 
                   <div className="rounded-2xl bg-[#261734] border border-white/8 p-3.5 flex items-start justify-between gap-3">
@@ -1237,15 +1260,15 @@ export function TarotExperience() {
                     </div>
 
                     <div className="pt-3 border-t border-white/10 space-y-2">
-                      <span className="text-[11px] font-semibold text-[#fae59c]">
-                        ကိုယ်တိုင် ဆင်ခြင်ရန် မေးခွန်းများ (Reflection Journal)
+                      <span className="text-xs font-semibold text-[#fae59c]">
+                        ကိုယ်တိုင် ပြန်လည်တွေးကြည့်ရန်
                       </span>
-                      <ul className="space-y-1.5 text-[11px] text-[#d4c4e8] leading-relaxed list-disc pl-4">
+                      <ul className="space-y-1.5 text-xs text-[#dfd2ee] leading-[1.8] list-disc pl-4">
                         <li>
                           ဤကတ်များထဲမှ သင့်စိတ်ထဲ အထိမိဆုံး သို့မဟုတ် အနည်းငယ် စိုးရိမ်မိစေသော အချက်က ဘာဖြစ်မလဲ?
                         </li>
                         <li>
-                          {activeReading.cards_drawn[activeReading.cards_drawn.length - 1]?.name} ၏ စွမ်းအင်ကို လက်တွေ့ဘဝထဲ ဖိတ်ခေါ်ရန် ယနေ့ ချက်ချင်းပြောင်းလဲနိုင်သော အကျင့်တစ်ခုက ဘာလဲ?
+                          {activeReading.cards_drawn[activeReading.cards_drawn.length - 1]?.name} ၏ အားသာချက်ကို လက်တွေ့ဘဝထဲ ဖိတ်ခေါ်ရန် ယနေ့ ချက်ချင်းပြောင်းလဲနိုင်သော အကျင့်တစ်ခုက ဘာလဲ?
                         </li>
                       </ul>
                     </div>
@@ -1367,10 +1390,10 @@ export function TarotExperience() {
           )}
         </main>
 
-        {/* BOTTOM ROUNDED PURPLE NAVIGATION BAR */}
+        {/* MODERN FROSTED BOTTOM NAVIGATION BAR */}
         <nav
           aria-label="အဓိက မီနူး"
-          className="bg-[#432b56] rounded-t-[26px] px-2 pt-2.5 pb-3 grid grid-cols-4 gap-1 shadow-[0_-8px_24px_rgba(12,5,22,0.45)] shrink-0 z-20"
+          className="bg-[#281838]/92 backdrop-blur-xl border-t border-white/10 px-3 pt-2.5 pb-3 grid grid-cols-4 gap-1 shrink-0 z-20"
         >
           {(
             [

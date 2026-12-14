@@ -6,12 +6,12 @@
 }
 
 :root {
-  --bg-cosmos: #190d26;
-  --bg-canvas: #1b1124;
-  --bg-surface: #271835;
-  --bg-chrome: #432b56;
-  --bg-pill: #573a70;
-  --accent-lavender: #b99cd6;
+  --bg-cosmos: #12091c;
+  --bg-canvas: #170e22;
+  --bg-surface: #221530;
+  --bg-chrome: #2c1b3d;
+  --bg-pill: #4d3166;
+  --accent-lavender: #c7aee3;
   --gold-primary: #f2cf66;
   --gold-soft: #fae59c;
   --text-ivory: #f8f5fc;
@@ -26,28 +26,37 @@ html {
 body {
   background-color: var(--bg-cosmos);
   background-image:
-    radial-gradient(1.5px 1.5px at 12% 18%, rgba(255, 255, 255, 0.35), transparent),
-    radial-gradient(1px 1px at 26% 62%, rgba(216, 190, 255, 0.35), transparent),
-    radial-gradient(1.5px 1.5px at 78% 14%, rgba(255, 255, 255, 0.3), transparent),
-    radial-gradient(1px 1px at 88% 46%, rgba(216, 190, 255, 0.28), transparent),
-    radial-gradient(1.5px 1.5px at 64% 82%, rgba(255, 255, 255, 0.28), transparent),
-    radial-gradient(1px 1px at 18% 86%, rgba(216, 190, 255, 0.3), transparent),
-    radial-gradient(circle at 20% 10%, rgba(126, 63, 184, 0.28), transparent 42%),
-    radial-gradient(circle at 82% 85%, rgba(92, 42, 148, 0.26), transparent 45%);
+    radial-gradient(circle at 18% 8%, rgba(140, 82, 214, 0.22), transparent 40%),
+    radial-gradient(circle at 84% 90%, rgba(242, 207, 102, 0.1), transparent 42%),
+    radial-gradient(circle at 50% 50%, rgba(72, 34, 118, 0.16), transparent 60%);
   min-height: 100vh;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Cosmic banner backdrop matching reference spread banners */
+/* Clean minimal scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(199, 174, 227, 0.2);
+  border-radius: 9999px;
+}
+
+/* Cosmic banner backdrop */
 .spread-banner-bg {
   background:
-    radial-gradient(1.2px 1.2px at 12% 24%, rgba(255, 255, 255, 0.55), transparent),
-    radial-gradient(1px 1px at 22% 72%, rgba(235, 218, 255, 0.45), transparent),
-    radial-gradient(1.4px 1.4px at 84% 28%, rgba(255, 255, 255, 0.5), transparent),
-    radial-gradient(1px 1px at 74% 76%, rgba(235, 218, 255, 0.4), transparent),
-    radial-gradient(1px 1px at 45% 18%, rgba(255, 255, 255, 0.4), transparent),
-    radial-gradient(1px 1px at 92% 66%, rgba(255, 255, 255, 0.35), transparent),
-    radial-gradient(circle at 50% 45%, rgba(139, 92, 204, 0.45) 0%, rgba(67, 39, 102, 0.85) 58%, rgba(44, 24, 68, 0.98) 100%);
+    radial-gradient(1.2px 1.2px at 14% 26%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1px 1px at 26% 74%, rgba(235, 218, 255, 0.4), transparent),
+    radial-gradient(1.3px 1.3px at 84% 26%, rgba(255, 255, 255, 0.45), transparent),
+    radial-gradient(1px 1px at 74% 76%, rgba(235, 218, 255, 0.35), transparent),
+    radial-gradient(circle at 50% 42%, rgba(145, 96, 212, 0.42) 0%, rgba(62, 35, 96, 0.84) 58%, rgba(36, 20, 58, 0.98) 100%);
 }
 
 /* 3D Tarot Card Flip Utilities */
@@ -78,18 +87,18 @@ body {
   transform: rotateY(180deg);
 }
 
-/* Soft purple velvet surface */
+/* Frosted velvet surface */
 .glass-panel {
   background: linear-gradient(
     180deg,
-    rgba(43, 27, 59, 0.92) 0%,
-    rgba(30, 18, 41, 0.96) 100%
+    rgba(42, 26, 58, 0.88) 0%,
+    rgba(28, 17, 40, 0.94) 100%
   );
-  border: 1px solid rgba(185, 156, 214, 0.16);
+  border: 1px solid rgba(199, 174, 227, 0.14);
   box-shadow:
-    0 18px 45px rgba(9, 4, 15, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(16px);
+    0 18px 45px rgba(9, 4, 15, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(18px);
 }
 
 .gold-shimmer-text {
