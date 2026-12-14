@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, CheckCircle2, Lock, Mail, Sparkles, User } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Lock, Mail, User } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
 type AuthMode = "signin" | "signup";
@@ -37,30 +37,46 @@ export default function UserLoginPage() {
     setLoading(true);
     try {
       if (mode === "signup") {
-        const { data, error: signUpError } = await supabase.auth.signUp({
-          email: trimmedEmail,
-          password,
-          options: {
-            data: {
-              full_name: fullName.trim() || trimmedEmail.split("@")[0],
-            },
+        const { data: fnData, error: fnError } = await supabase.functions.invoke("signup-user", {
+          body: {
+            email: trimmedEmail,
+            password,
+            fullName: fullName.trim() || trimmedEmail.split("@")[0],
           },
         });
 
-        if (signUpError) {
-          throw new Error(signUpError.message);
+        if (fnError) {
+          let message = fnError.message;
+          try {
+            const ctx = (fnError as { context?: Response }).context;
+            if (ctx && typeof ctx.json === "function") {
+              const payload = (await ctx.json()) as { error?: string };
+              if (payload?.error) message = payload.error;
+            }
+          } catch {
+            // keep fallback message
+          }
+          throw new Error(message || "အကောင့်ဖွင့်ရာတွင် အမှားဖြစ်ပွားပါသည်။");
         }
 
-        if (data.session) {
-          router.push("/");
-          router.refresh();
+        if (fnData?.error) {
+          throw new Error(String(fnData.error));
+        }
+
+        const { error: autoSignInError } = await supabase.auth.signInWithPassword({
+          email: trimmedEmail,
+          password,
+        });
+
+        if (autoSignInError) {
+          setNotice("အကောင့်ဖွင့်ပြီးပါပြီ! ယခု အကောင့်ဝင်ရောက်နိုင်ပါသည်။");
+          setMode("signin");
           return;
         }
 
-        setNotice(
-          "အကောင့်ဖွင့်ပြီးပါပြီ! သင့်အီးမေးလ်ထဲသို့ ပေးပို့ထားသော အတည်ပြုလင့်ခ်ကို နှိပ်ပြီးနောက် ပြန်လည်ဝင်ရောက်နိုင်ပါသည်။"
-        );
-        setMode("signin");
+        router.push("/");
+        router.refresh();
+        return;
       } else {
         const { error: signInError } = await supabase.auth.signInWithPassword({
           email: trimmedEmail,
@@ -94,10 +110,11 @@ export default function UserLoginPage() {
             <ArrowLeft className="w-3.5 h-3.5" />
             ပင်မစာမျက်နှာသို့
           </Link>
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#fae59c]">
-            <Sparkles className="w-3.5 h-3.5" />
-            မေးကြည့် (May Kyi)
-          </span>
+          <img
+            src="/may-kyi-logo.png"
+            alt="မေးကြည့်"
+            className="h-9 w-auto object-contain select-none drop-shadow-[0_2px_8px_rgba(0,0,0,0.35)]"
+          />
         </div>
 
         <div className="space-y-1.5">
